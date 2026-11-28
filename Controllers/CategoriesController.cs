@@ -1,7 +1,8 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using G4AspNet.Data;
-using G4AspNet.Models; // lo necesita el bloque comentado de abajo (Category)
+using G4AspNet.Models;
 namespace G4AspNet.Controllers;
 
 public class CategoriesController : Controller
@@ -39,11 +40,13 @@ public class CategoriesController : Controller
         return View(category);
     }
     [HttpGet]
+    [Authorize(Roles = RoleNames.Admin)]
     public IActionResult Create()
     {
         return View("Form", new Category());
     }
     [HttpGet]
+    [Authorize(Roles = RoleNames.Admin)]
     public async Task<IActionResult> Edit(int id)
     {
         // FindAsync busca por clave primaria y devuelve null si no existe
@@ -56,6 +59,7 @@ public class CategoriesController : Controller
         return View("Form", category);
     }
     [HttpPost]
+    [Authorize(Roles = RoleNames.Admin)]
     public async Task<IActionResult> Save(Category category)
     {
         // Regla de la issue: el nombre no se puede repetir (la base de datos tiene un índice único).
@@ -100,6 +104,7 @@ public class CategoriesController : Controller
     }
 
     [HttpPost]
+    [Authorize(Roles = RoleNames.Admin)]
     public async Task<IActionResult> Delete(int id)
     {
         var category = await context.Categories.FindAsync(id);
