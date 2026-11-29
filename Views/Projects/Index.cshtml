@@ -1,67 +1,80 @@
 @model IEnumerable<Project>
 @{
     ViewData["Title"] = "Proyectos";
+    var isAdmin = User.IsInRole(RoleNames.Admin);
 }
 
-<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
-    <div>
-        <h1 class="h2 mb-1">Proyectos</h1>
-        <p class="text-secondary mb-0">Proyectos de las empresas clientes, con su nivel de soporte.</p>
+@section Styles {
+    <link rel="stylesheet" href="~/css/tables.css" asp-append-version="true" />
+}
+
+<div class="table-panel">
+    <div class="table-panel-header">
+        <div>
+            <h1 class="table-panel-title" id="projects-heading">Proyectos</h1>
+            <p class="text-secondary mt-1 mb-0">Proyectos de las empresas clientes, con su nivel de soporte.</p>
+        </div>
+        @if (isAdmin)
+        {
+            <a class="btn btn-primary" asp-action="Create"><i class="bi bi-plus-lg me-1" aria-hidden="true"></i>Nuevo proyecto</a>
+        }
     </div>
-    @if (User.IsInRole(RoleNames.Admin))
-    {
-        <a class="btn btn-primary" asp-action="Create">Nuevo proyecto</a>
-    }
-</div>
 
-@if (!Model.Any())
-{
-    <div class="alert alert-info">Todavía no hay proyectos.</div>
-}
-else
-{
-    <div class="table-responsive border rounded">
-        <table class="table align-middle mb-0">
-            <thead>
-                <tr>
-                    <th>Proyecto</th>
-                    <th>Empresa</th>
-                    <th>Nivel de soporte</th>
-                    <th>Tiempo de respuesta</th>
-                    <th>Estado</th>
-                    <th></th>
-                </tr>
-            </thead>
-            <tbody>
-                @foreach (var project in Model)
-                {
+    @if (!Model.Any())
+    {
+        <div class="table-panel-empty">
+            <i class="bi bi-folder fs-2" aria-hidden="true"></i>
+            <p class="mt-2 mb-0">Todavía no hay proyectos.</p>
+        </div>
+    }
+    else
+    {
+        <div class="app-table-scroll" role="region" aria-labelledby="projects-heading" tabindex="0">
+            <table class="app-table app-table-wide">
+                <thead>
                     <tr>
-                        <td class="fw-semibold">@project.Name</td>
-                        <td>@project.Company.Name</td>
-                        <td>@Html.DisplayFor(modelItem => project.SupportLevel)</td>
-                        <td>@project.ResponseTimeHours h</td>
-                        <td><span class="badge @(project.IsActive ? "text-bg-success" : "text-bg-secondary")">@(project.IsActive ?
-                                                        "Activo" : "Inactivo")</span></td>
-                            <td class="text-end">
-                                @if (User.IsInRole(RoleNames.Admin))
-                                {
-                                    <a class="btn btn-sm btn-outline-primary" asp-action="Details" asp-route-id="@project.Id">
-                                        <i class="bi bi-eye" aria-hidden="true"></i>
-                                    </a>
-                                    <a class="btn btn-sm btn-outline-secondary" asp-action="Edit" asp-route-id="@project.Id">
-                                        <i class="bi bi-pencil" aria-hidden="true"></i>
-                                    </a>
-                                    <form asp-action="Delete" asp-route-id="@project.Id" method="post" class="d-inline"
-                                          onsubmit="return confirm('¿Eliminar este proyecto?')">
-                                        <button class="btn btn-sm btn-outline-danger" type="submit">
-                                            <i class="bi bi-trash" aria-hidden="true"></i>
-                                        </button>
-                                    </form>
-                                }
-                            </td>
+                        <th class="app-table-primary-column" scope="col">Proyecto</th>
+                        <th scope="col">Empresa</th>
+                        <th scope="col">Nivel de soporte</th>
+                        <th scope="col">Tiempo de respuesta</th>
+                        <th scope="col">Estado</th>
+                        @if (isAdmin)
+                        {
+                            <th scope="col"><span class="visually-hidden">Acciones</span></th>
+                        }
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var project in Model)
+                    {
+                        <tr>
+                            <th scope="row">@project.Name</th>
+                            <td>@project.Company.Name</td>
+                            <td><span class="table-label">@Html.DisplayFor(modelItem => project.SupportLevel)</span></td>
+                            <td>@project.ResponseTimeHours h</td>
+                            <td><span class="table-label @(project.IsActive ? "table-label-sage" : "")">@(project.IsActive ? "Activo" : "Inactivo")</span></td>
+                            @if (isAdmin)
+                            {
+                                <td>
+                                    <div class="table-row-actions">
+                                        <a class="table-row-action" asp-action="Details" asp-route-id="@project.Id" title="Ver" aria-label="Ver proyecto">
+                                            <i class="bi bi-eye" aria-hidden="true"></i>
+                                        </a>
+                                        <a class="table-row-action" asp-action="Edit" asp-route-id="@project.Id" title="Editar" aria-label="Editar proyecto">
+                                            <i class="bi bi-pencil" aria-hidden="true"></i>
+                                        </a>
+                                        <form asp-action="Delete" asp-route-id="@project.Id" method="post" onsubmit="return confirm('¿Eliminar este proyecto?')">
+                                            <button class="table-row-action table-row-action-delete" type="submit" title="Eliminar" aria-label="Eliminar proyecto">
+                                                <i class="bi bi-trash" aria-hidden="true"></i>
+                                            </button>
+                                        </form>
+                                    </div>
+                                </td>
+                            }
                         </tr>
                     }
                 </tbody>
             </table>
         </div>
     }
+</div>
