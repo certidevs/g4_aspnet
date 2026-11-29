@@ -3,48 +3,69 @@
     ViewData["Title"] = "Comentarios";
 }
 
-<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
-    <div>
-        <h1 class="h2 mb-1">Comentarios</h1>
-        <p class="text-secondary mb-0">Comentarios de los tickets, del más reciente al más antiguo.</p>
-    </div>
-    @* No hay botón "Nuevo comentario" aquí: un comentario siempre pertenece a un ticket, así que se crea desde Tickets/Details (botón "Añadir comentario"). *@
-</div>
+@section Styles {
+    <link rel="stylesheet" href="~/css/tables.css" asp-append-version="true" />
+}
 
-@if (!Model.Any())
-{
-    <div class="alert alert-info">Todavía no hay comentarios.</div>
-}
-else
-{
-    <div class="table-responsive border rounded">
-        <table class="table align-middle mb-0">
-            <thead>
-                <tr><th>#</th><th>Ticket</th><th>Autor</th><th>Mensaje</th><th>Tipo</th><th>Fecha</th><th></th></tr>
-            </thead>
-            <tbody>
-                @foreach (var comment in Model)
-                {
-                    <tr>
-                        <td>@comment.Id</td>
-                        <td><a asp-controller="Tickets" asp-action="Details" asp-route-id="@comment.TicketId">@comment.Ticket.Title</a></td>
-                        <td>@(comment.Author.DisplayName ?? comment.Author.UserName)</td>
-                        <td>@(comment.Message.Length > 60 ? comment.Message[..60] + "…" : comment.Message)</td>
-                        <td><span class="badge @(comment.IsInternal ? "text-bg-warning" : "text-bg-secondary")">@(comment.IsInternal ? "Interno" : "Público")</span></td>
-                        <td>@comment.CreatedAt.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</td>
-                        <td class="text-end">
-                            <a class="btn btn-sm btn-outline-primary" asp-action="Details" asp-route-id="@comment.Id">Ver</a>
-                            @if (!User.IsInRole(RoleNames.TeamLeader))
-                            {
-                                <a class="btn btn-sm btn-outline-secondary" asp-action="Edit" asp-route-id="@comment.Id">Editar</a>
-                                <form asp-action="Delete" asp-route-id="@comment.Id" method="post" class="d-inline" onsubmit="return confirm('¿Eliminar este comentario?')">
-                                    <button class="btn btn-sm btn-outline-danger" type="submit">Eliminar</button>
-                                </form>
-                            }
-                        </td>
-                    </tr>
-                }
-            </tbody>
-        </table>
+<div class="table-panel">
+    <div class="table-panel-header">
+        <h1 class="table-panel-title" id="comments-heading">Comentarios</h1>
     </div>
-}
+
+    @if (!Model.Any())
+    {
+        <div class="table-panel-empty">
+            <i class="bi bi-chat-left-text fs-2" aria-hidden="true"></i>
+            <p class="mt-2 mb-0">Todavía no hay comentarios.</p>
+        </div>
+    }
+    else
+    {
+        <div class="app-table-scroll" role="region" aria-labelledby="comments-heading" tabindex="0">
+            <table class="app-table app-table-wide">
+                <thead>
+                    <tr>
+                        <th scope="col">#</th>
+                        <th scope="col">Ticket</th>
+                        <th scope="col">Autor</th>
+                        <th class="app-table-primary-column" scope="col">Mensaje</th>
+                        <th scope="col">Tipo</th>
+                        <th scope="col">Fecha</th>
+                        <th scope="col"><span class="visually-hidden">Acciones</span></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var comment in Model)
+                    {
+                        <tr>
+                            <td>#@comment.Id</td>
+                            <td><a asp-controller="Tickets" asp-action="Details" asp-route-id="@comment.TicketId">@comment.Ticket.Title</a></td>
+                            <td>@(comment.Author.DisplayName ?? comment.Author.UserName)</td>
+                            <th scope="row">@(comment.Message.Length > 60 ? comment.Message[..60] + "…" : comment.Message)</th>
+                            <td><span class="table-label @(comment.IsInternal ? "table-label-sand" : "")">@(comment.IsInternal ? "Interno" : "Público")</span></td>
+                            <td>@comment.CreatedAt.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</td>
+                            <td>
+                                <div class="table-row-actions">
+                                    <a class="table-row-action" asp-action="Details" asp-route-id="@comment.Id" title="Ver" aria-label="Ver comentario">
+                                        <i class="bi bi-eye" aria-hidden="true"></i>
+                                    </a>
+                                    @if (!User.IsInRole(RoleNames.TeamLeader))
+                                    {
+                                        <a class="table-row-action" asp-action="Edit" asp-route-id="@comment.Id" title="Editar" aria-label="Editar comentario">
+                                            <i class="bi bi-pencil" aria-hidden="true"></i>
+                                        </a>
+                                        <form asp-action="Delete" asp-route-id="@comment.Id" method="post" onsubmit="return confirm('¿Eliminar este comentario?')">
+                                            <button class="table-row-action table-row-action-delete" type="submit" title="Eliminar" aria-label="Eliminar comentario">
+                                                <i class="bi bi-trash" aria-hidden="true"></i>
+                                            </button>
+                                        </form>
+                                    }
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>
