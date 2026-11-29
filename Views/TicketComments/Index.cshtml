@@ -9,14 +9,42 @@
 
 <div class="table-panel">
     <div class="table-panel-header">
-        <h1 class="table-panel-title" id="comments-heading">Comentarios</h1>
+        <h1 class="table-panel-title" id="comments-heading">Últimos comentarios por ticket</h1>
+        @if (User.IsInRole(RoleNames.Admin))
+        {
+            <form asp-action="Index" method="get" class="d-flex flex-wrap align-items-center gap-2">
+                <label for="comment-type" class="form-label mb-0">Tipo de comentario</label>
+                <select id="comment-type" name="tipo" class="form-select form-select-sm w-auto">
+                    <option value="todos" selected="@(ViewBag.Tipo == "todos")">Todos</option>
+                    <option value="internos" selected="@(ViewBag.Tipo == "internos")">Internos</option>
+                    <option value="publicos" selected="@(ViewBag.Tipo == "publicos")">Públicos</option>
+                </select>
+                <label for="ticket-creator" class="form-label mb-0">Creado por</label>
+                <select id="ticket-creator" name="creadorId" class="form-select form-select-sm w-auto">
+                    <option value="">Todos los creadores</option>
+                    @foreach (var creador in (Dictionary<string, string?>)ViewBag.Creadores)
+                    {
+                        <option value="@creador.Key" selected="@(creador.Key == ViewBag.CreadorId)">@creador.Value</option>
+                    }
+                </select>
+                <label for="ticket-project" class="form-label mb-0">Proyecto</label>
+                <select id="ticket-project" name="proyectoId" class="form-select form-select-sm w-auto">
+                    <option value="">Todos los proyectos</option>
+                    @foreach (var proyecto in (Dictionary<int, string>)ViewBag.Proyectos)
+                    {
+                        <option value="@proyecto.Key" selected="@(proyecto.Key == ViewBag.ProyectoId)">@proyecto.Value</option>
+                    }
+                </select>
+                <button type="submit" class="btn btn-sm btn-outline-secondary">Filtrar</button>
+            </form>
+        }
     </div>
 
     @if (!Model.Any())
     {
         <div class="table-panel-empty">
             <i class="bi bi-chat-left-text fs-2" aria-hidden="true"></i>
-            <p class="mt-2 mb-0">Todavía no hay comentarios.</p>
+            <p class="mt-2 mb-0">No hay comentarios para mostrar.</p>
         </div>
     }
     else

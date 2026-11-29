@@ -20,30 +20,84 @@ public class TicketCommentsController : Controller
     }
 
     // GET: /TicketComments
-    public IActionResult Index()
+    public IActionResult Index(string tipo = "todos", string? creadorId = null, int? proyectoId = null)
     {
-    // Comprobamos si el usuario puede consultar comentarios internos.
+        var consulta = context.TicketComments.AsQueryable();
 
-    // CONTROL DE PERMISOS PARA VER COMENTARIOS
+        if (!PuedeVerComentariosInternos())
+        {
+            consulta = consulta.Where(c => !c.IsInternal);
+        }
 
-    // Preparamos la consulta cargando el ticket y el autor.
-    var consulta = context.TicketComments
-        .Include(c => c.Ticket)
-        .Include(c => c.Author)
-        .AsQueryable();
+        if (User.IsInRole(RoleNames.Admin))
+        {
+            var creadores = consulta
+                .Select(c => new
+                {
+                    Id = c.Ticket.CreatedById,
+                    Nombre = c.Ticket.CreatedBy.DisplayName ?? c.Ticket.CreatedBy.UserName
+                })
+                .Distinct()
+                .OrderBy(c => c.Nombre)
+                .ToDictionary(c => c.Id, c => c.Nombre);
 
-    // Los usuarios normales solo pueden consultar comentarios públicos.
-    if (!PuedeVerComentariosInternos())
-    {
-        consulta = consulta.Where(c => !c.IsInternal);
-    }
+            var proyectos = consulta
+                .Select(c => new
+                {
+                    Id = c.Ticket.ProjectId,
+                    Nombre = c.Ticket.Project.Name
+                })
+                .Distinct()
+                .OrderBy(p => p.Nombre)
+                .ToDictionary(p => p.Id, p => p.Nombre);
 
-    // Ordenamos los comentarios del más reciente al más antiguo.
-    var comments = consulta
-        .OrderByDescending(c => c.CreatedAt)
-        .ToList();
+            if (tipo == "internos")
+            {
+                consulta = consulta.Where(c => c.IsInternal);
+            }
+            else if (tipo == "publicos")
+            {
+                consulta = consulta.Where(c => !c.IsInternal);
+            }
+            else
+            {
+                tipo = "todos";
+            }
 
-    return View(comments);
+            if (!string.IsNullOrWhiteSpace(creadorId))
+            {
+                consulta = consulta.Where(c => c.Ticket.CreatedById == creadorId);
+            }
+
+            if (proyectoId.HasValue)
+            {
+                consulta = consulta.Where(c => c.Ticket.ProjectId == proyectoId.Value);
+            }
+
+            ViewBag.Tipo = tipo;
+            ViewBag.Creadores = creadores;
+            ViewBag.CreadorId = creadorId;
+            ViewBag.Proyectos = proyectos;
+            ViewBag.ProyectoId = proyectoId;
+        }
+
+        var ultimosComentarios = consulta
+            .GroupBy(c => c.TicketId)
+            .Select(grupo => grupo
+                .OrderByDescending(c => c.CreatedAt)
+                .ThenByDescending(c => c.Id)
+                .Select(c => c.Id)
+                .First());
+
+        var comments = context.TicketComments
+            .Where(c => ultimosComentarios.Contains(c.Id))
+            .Include(c => c.Ticket)
+            .Include(c => c.Author)
+            .OrderByDescending(c => c.CreatedAt)
+            .ThenByDescending(c => c.Id)
+            .ToList();
+
+        return View(comments);
     }
 
     // GET: /TicketComments/Details/1
