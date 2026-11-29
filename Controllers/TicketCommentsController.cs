@@ -134,7 +134,6 @@ public class TicketCommentsController : Controller
 
     // GET: /TicketComments/Create?ticketId=1
     // Muestra el formulario vacío para comentar el ticket indicado. Crear y Editar comparten la vista Form.
-    [Authorize(Roles = RoleNames.Admin + "," + RoleNames.User + "," + RoleNames.Technician)]
     public async Task<IActionResult> Create(int ticketId)
     {
         // Comprobamos que el ticket existe antes de enseñar el formulario
@@ -184,9 +183,15 @@ public class TicketCommentsController : Controller
     // POST: /TicketComments/Save
     // Crea o actualiza según el Id: 0 = comentario nuevo, otro valor = comentario que ya existe
     [HttpPost]
-    [Authorize(Roles = RoleNames.Admin + "," + RoleNames.User + "," + RoleNames.Technician)]
     public async Task<IActionResult> Save(TicketComment comment)
     {
+        var isNew = comment.Id == 0;
+        if (!isNew && !User.IsInRole(RoleNames.Admin) &&
+            !User.IsInRole(RoleNames.User) && !User.IsInRole(RoleNames.Technician))
+        {
+            return Forbid();
+        }
+
         // El formulario solo envía TicketId, Message e IsInternal. Los objetos Ticket y Author y el AuthorId
         // no vienen del formulario; como en el modelo no son nulos, MVC los marcaría como "obligatorios"
         // y el formulario nunca validaría: quitamos esas validaciones.
@@ -196,7 +201,7 @@ public class TicketCommentsController : Controller
 
         // Autor del comentario: el usuario que ha iniciado sesión (su Id está en la cookie de sesión)
         var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
-        if (comment.Id == 0 && userId == null)
+        if (isNew && userId == null)
         {
             ModelState.AddModelError(string.Empty, "Tienes que iniciar sesión para escribir un comentario.");
         }
@@ -219,7 +224,6 @@ public class TicketCommentsController : Controller
             return View("Form", comment);
         }
 
-        var isNew = comment.Id == 0;
         if (isNew)
         {
             // CREAR: comprobamos que el ticket existe (el TicketId viaja en un campo oculto)
