@@ -6,9 +6,18 @@
 <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
     <div>
         <h1 class="h2 mb-1">Comentarios</h1>
-        <p class="text-secondary mb-0">Comentarios de los tickets, del más reciente al más antiguo.</p>
+        <p class="text-secondary mb-0">
+            Comentarios de los tickets, del más reciente al más antiguo.
+        </p>
     </div>
-    @* No hay botón "Nuevo comentario" aquí: un comentario siempre pertenece a un ticket, así que se crea desde Tickets/Details (botón "Añadir comentario"). *@
+
+    @if (!User.IsInRole(RoleNames.TeamLeader))
+    {
+        <a asp-action="Create" class="btn btn-primary">
+            <i class="bi bi-plus-circle me-1"></i>
+            Nuevo comentario
+        </a>
+    }
 </div>
 
 @if (!Model.Any())

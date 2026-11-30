@@ -1,4 +1,5 @@
 
+using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -64,34 +65,56 @@ public class TicketCommentsController : Controller
         return View(comment);
     }
 
+    // GET: /TicketComments/Create
     // GET: /TicketComments/Create?ticketId=1
-    // Solo Admin, User y Technician pueden crear comentarios.
+    // Permite crear comentarios seleccionando un ticket autorizado.
     [Authorize(Roles = RoleNames.Admin + "," + RoleNames.User + "," + RoleNames.Technician)]
-    public async Task<IActionResult> Create(int ticketId)
+    public async Task<IActionResult> Create(int? ticketId)
     {
         var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
 
-        var ticket = await context.Tickets
+        // Obtenemos los tickets que el usuario puede comentar.
+        var ticketsQuery = context.Tickets
             .AsNoTracking()
-            .FirstOrDefaultAsync(t => t.Id == ticketId);
+            .AsQueryable();
 
-        if (ticket == null)
+        if (User.IsInRole(RoleNames.Technician))
         {
-            return NotFound();
+            ticketsQuery = ticketsQuery
+                .Where(t => t.AssignedToId == userId);
+        }
+        else if (User.IsInRole(RoleNames.User))
+        {
+            ticketsQuery = ticketsQuery
+                .Where(t => t.CreatedById == userId);
         }
 
-        // Comprobamos que el usuario puede comentar en este ticket.
-        var puedeComentar =
-            User.IsInRole(RoleNames.Admin) ||
-            (User.IsInRole(RoleNames.Technician) && ticket.AssignedToId == userId) ||
-            (User.IsInRole(RoleNames.User) && ticket.CreatedById == userId);
+        var tickets = await ticketsQuery
+            .OrderByDescending(t => t.Id)
+            .Select(t => new
+            {
+                t.Id,
+                Nombre = "#" + t.Id + " - " + t.Title
+            })
+            .ToListAsync();
 
-        if (!puedeComentar)
+        // Si se indicó un ticket, comprobamos que esté entre los permitidos.
+        if (ticketId.HasValue && !tickets.Any(t => t.Id == ticketId.Value))
         {
             return Forbid();
         }
 
-        return View("Form", new TicketComment { TicketId = ticketId });
+        // Preparamos las opciones del selector.
+        ViewBag.Tickets = new SelectList(
+            tickets,
+            nameof(Ticket.Id),
+            "Nombre",
+            ticketId);
+
+        return View("Form", new TicketComment
+        {
+            TicketId = ticketId ?? 0
+        });
     }
 
     // GET: /TicketComments/Edit/1
@@ -147,6 +170,40 @@ public class TicketCommentsController : Controller
 
         if (!ModelState.IsValid)
         {
+            // Si estamos creando un comentario, volvemos a cargar los tickets.
+            if (comment.Id == 0)
+            {
+                var ticketsQuery = context.Tickets
+                    .AsNoTracking()
+                    .AsQueryable();
+
+                if (User.IsInRole(RoleNames.Technician))
+                {
+                    ticketsQuery = ticketsQuery
+                        .Where(t => t.AssignedToId == userId);
+                }
+                else if (User.IsInRole(RoleNames.User))
+                {
+                    ticketsQuery = ticketsQuery
+                        .Where(t => t.CreatedById == userId);
+                }
+
+                var tickets = await ticketsQuery
+                    .OrderByDescending(t => t.Id)
+                    .Select(t => new
+                    {
+                        t.Id,
+                        Nombre = "#" + t.Id + " - " + t.Title
+                    })
+                    .ToListAsync();
+
+                ViewBag.Tickets = new SelectList(
+                    tickets,
+                    nameof(Ticket.Id),
+                    "Nombre",
+                    comment.TicketId);
+            }
+
             return View("Form", comment);
         }
 

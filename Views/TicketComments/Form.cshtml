@@ -16,16 +16,35 @@
         <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
 
         <input type="hidden" asp-for="Id" />
-        <input type="hidden" asp-for="TicketId" />
 
-        <p class="text-secondary">
-            Comentario del
-            <a asp-controller="Tickets"
-               asp-action="Details"
-               asp-route-id="@Model.TicketId">
-                ticket #@Model.TicketId
-            </a>
-        </p>
+        @if (Model.Id == 0)
+        {
+            <div class="mb-3">
+                <label asp-for="TicketId" class="form-label">Ticket</label>
+
+                <select asp-for="TicketId"
+                        asp-items="ViewBag.Tickets"
+                        class="form-select"
+                        required>
+                    <option value="">Selecciona un ticket</option>
+                </select>
+
+                <span asp-validation-for="TicketId" class="text-danger"></span>
+            </div>
+        }
+        else
+        {
+            <input type="hidden" asp-for="TicketId" />
+
+            <p class="text-secondary">
+                Comentario del
+                <a asp-controller="Tickets"
+                asp-action="Details"
+                asp-route-id="@Model.TicketId">
+                    ticket #@Model.TicketId
+                </a>
+            </p>
+        }
 
         <div class="row g-3">
             <div class="col-12">
@@ -34,16 +53,21 @@
                 <span asp-validation-for="Message" class="text-danger"></span>
             </div>
 
-            <div class="col-12">
-                <div class="form-check">
-                    <input asp-for="IsInternal" class="form-check-input" />
-                    <label asp-for="IsInternal" class="form-check-label">
-                        Comentario interno (solo para el equipo de soporte)
-                    </label>
-                </div>
+            @if (User.IsInRole(RoleNames.Admin) ||
+                User.IsInRole(RoleNames.Technician))
+            {
+                <div class="col-12">
+                    <div class="form-check">
+                        <input asp-for="IsInternal" class="form-check-input" />
+                        <label asp-for="IsInternal" class="form-check-label">
+                            Comentario interno (solo para el equipo de soporte)
+                        </label>
+                    </div>
 
-                <span asp-validation-for="IsInternal" class="text-danger"></span>
-            </div>
+                    <span asp-validation-for="IsInternal" class="text-danger"></span>
+                </div>
+            }
+            
         </div>
     </div>
 

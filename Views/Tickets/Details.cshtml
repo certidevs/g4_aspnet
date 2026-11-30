@@ -72,13 +72,16 @@
     <div class="card-footer bg-transparent"><a class="btn btn-outline-secondary" asp-action="Index">Volver a tickets</a></div>
 </div>
 
-<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+@* <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
     <h2 class="h4 mb-0">Comentarios</h2>
     @if (!User.IsInRole(RoleNames.TeamLeader))
     {
         <a class="btn btn-sm btn-primary" asp-controller="TicketComments" asp-action="Create" asp-route-ticketId="@Model.Id">Añadir comentario</a>
     }
-</div>
+</div> *@
+
+<partial name="_Comments" model="Model" />
+
 @if (!Model.Comments.Any())
 {
     <div class="alert alert-info">Este ticket todavía no tiene comentarios.</div>
