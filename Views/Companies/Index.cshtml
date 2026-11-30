@@ -1,6 +1,7 @@
 @model IEnumerable<Company>
 @{
     ViewData["Title"] = "Empresas";
+    var showCompanyActions = !User.IsInRole(RoleNames.User);
 }
 
 @section Styles {
@@ -13,7 +14,10 @@
             <h1 class="table-panel-title" id="companies-heading">Empresas</h1>
             <p class="text-secondary mt-1 mb-0">Empresas clientes que reciben soporte.</p>
         </div>
-        <a class="btn btn-primary" asp-action="Create"><i class="bi bi-plus-lg me-1" aria-hidden="true"></i>Nueva empresa</a>
+        @if (showCompanyActions)
+        {
+            <a class="btn btn-primary" asp-action="Create"><i class="bi bi-plus-lg me-1" aria-hidden="true"></i>Nueva empresa</a>
+        }
     </div>
 
     @if (!Model.Any())
@@ -35,7 +39,10 @@
                         <th scope="col">Teléfono</th>
                         <th scope="col">Proyectos</th>
                         <th scope="col">Estado</th>
-                        <th scope="col"><span class="visually-hidden">Acciones</span></th>
+                        @if (showCompanyActions)
+                        {
+                            <th scope="col"><span class="visually-hidden">Acciones</span></th>
+                        }
                     </tr>
                 </thead>
                 <tbody>
@@ -48,22 +55,25 @@
                             <td>@company.Phone</td>
                             <td>@company.Projects.Count</td>
                             <td><span class="table-label @(company.IsActive ? "table-label-sage" : "")">@(company.IsActive ? "Activa" : "Inactiva")</span></td>
-                            <td>
-                                <div class="table-row-actions">
-                                    <a class="table-row-action" asp-action="Details" asp-route-id="@company.Id" title="Ver" aria-label="Ver empresa">
-                                        <i class="bi bi-eye" aria-hidden="true"></i>
-                                    </a>
-                                    <a class="table-row-action" asp-action="Edit" asp-route-id="@company.Id" title="Editar" aria-label="Editar empresa">
-                                        <i class="bi bi-pencil" aria-hidden="true"></i>
-                                    </a>
-                                    @* Borrar es un POST y pide confirmación antes de enviarse. *@
-                                    <form asp-action="Delete" asp-route-id="@company.Id" method="post" onsubmit="return confirm('¿Eliminar esta empresa?')">
-                                        <button class="table-row-action table-row-action-delete" type="submit" title="Eliminar" aria-label="Eliminar empresa">
-                                            <i class="bi bi-trash" aria-hidden="true"></i>
-                                        </button>
-                                    </form>
-                                </div>
-                            </td>
+                            @if (showCompanyActions)
+                            {
+                                <td>
+                                    <div class="table-row-actions">
+                                        <a class="table-row-action" asp-action="Details" asp-route-id="@company.Id" title="Ver" aria-label="Ver empresa">
+                                            <i class="bi bi-eye" aria-hidden="true"></i>
+                                        </a>
+                                        <a class="table-row-action" asp-action="Edit" asp-route-id="@company.Id" title="Editar" aria-label="Editar empresa">
+                                            <i class="bi bi-pencil" aria-hidden="true"></i>
+                                        </a>
+                                        @* Borrar es un POST y pide confirmación antes de enviarse. *@
+                                        <form asp-action="Delete" asp-route-id="@company.Id" method="post" onsubmit="return confirm('¿Eliminar esta empresa?')">
+                                            <button class="table-row-action table-row-action-delete" type="submit" title="Eliminar" aria-label="Eliminar empresa">
+                                                <i class="bi bi-trash" aria-hidden="true"></i>
+                                            </button>
+                                        </form>
+                                    </div>
+                                </td>
+                            }
                         </tr>
                     }
                 </tbody>

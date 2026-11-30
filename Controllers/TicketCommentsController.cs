@@ -4,6 +4,7 @@ using Microsoft.EntityFrameworkCore;
 using System.Security.Claims; // lo necesita el bloque comentado de abajo (ClaimTypes)
 using G4AspNet.Data;
 using G4AspNet.Models; // lo necesita el bloque comentado de abajo (TicketComment)
+using G4AspNet.Utilities;
 namespace G4AspNet.Controllers;
 
 
@@ -27,6 +28,15 @@ public class TicketCommentsController : Controller
         if (!PuedeVerComentariosInternos())
         {
             consulta = consulta.Where(c => !c.IsInternal);
+        }
+
+        if (!User.IsInRole(RoleNames.Admin) && !User.IsInRole(RoleNames.TeamLeader))
+        {
+            var userId = User.GetRequiredUserId();
+
+            consulta = User.IsInRole(RoleNames.Technician)
+                ? consulta.Where(c => c.Ticket.AssignedToId == userId)
+                : consulta.Where(c => c.Ticket.CreatedById == userId);
         }
 
         if (User.IsInRole(RoleNames.Admin))
@@ -103,38 +113,37 @@ public class TicketCommentsController : Controller
     // GET: /TicketComments/Details/1
     public IActionResult Details(int id)
     {
-    // Comprobamos si el usuario puede consultar comentarios internos.
-    // Preparamos la consulta cargando el ticket y el autor.
-    var consulta = context.TicketComments
-        .Include(c => c.Ticket)
-        .Include(c => c.Author)
-        .AsQueryable();
+        // Comprobamos si el usuario puede consultar comentarios internos.
+        // Preparamos la consulta cargando el ticket y el autor.
+        var consulta = context.TicketComments
+            .Include(c => c.Ticket)
+            .Include(c => c.Author)
+            .AsQueryable();
 
-    // Si no tiene permisos, excluimos los comentarios internos.
-    if (!PuedeVerComentariosInternos())
-    {
-        consulta = consulta.Where(c => !c.IsInternal);
+        // Si no tiene permisos, excluimos los comentarios internos.
+        if (!PuedeVerComentariosInternos())
+        {
+            consulta = consulta.Where(c => !c.IsInternal);
+        }
+
+        // Buscamos el comentario solicitado.
+        var comment = consulta.FirstOrDefault(c => c.Id == id);
+
+        if (comment == null)
+        {
+            return NotFound();
+        }
+
+        return View(comment);
     }
 
-    // Buscamos el comentario solicitado.
-    var comment = consulta.FirstOrDefault(c => c.Id == id);
-
-    if (comment == null)
-    {
-        return NotFound();
-    }
-
-    return View(comment);
-    }
-
-// DESCOMENTA DESDE AQUÍ (issue #18): Create, Edit, Save y Delete
-   // Pasos: 1) quita este comentario (borra la primera línea y la última, FIN DESCOMENTA), 2) ajusta los campos de tu entidad, 3) descomenta y ajusta Views/TicketComments/Form.cshtml, 4) descomenta los botones de Index y Details (y el botón "Añadir comentario" de Views/Tickets/Details.cshtml).
-   // Modelo a copiar: CompaniesController (ejemplo completo y probado).
-   // Los comentarios se crean desde el detalle de un ticket: el botón lleva a Create con el ticketId.
+    // DESCOMENTA DESDE AQUÍ (issue #18): Create, Edit, Save y Delete
+    // Pasos: 1) quita este comentario (borra la primera línea y la última, FIN DESCOMENTA), 2) ajusta los campos de tu entidad, 3) descomenta y ajusta Views/TicketComments/Form.cshtml, 4) descomenta los botones de Index y Details (y el botón "Añadir comentario" de Views/Tickets/Details.cshtml).
+    // Modelo a copiar: CompaniesController (ejemplo completo y probado).
+    // Los comentarios se crean desde el detalle de un ticket: el botón lleva a Create con el ticketId.
 
     // GET: /TicketComments/Create?ticketId=1
     // Muestra el formulario vacío para comentar el ticket indicado. Crear y Editar comparten la vista Form.
-    [Authorize(Roles = RoleNames.Admin + "," + RoleNames.User + "," + RoleNames.Technician)]
     public async Task<IActionResult> Create(int ticketId)
     {
         // Comprobamos que el ticket existe antes de enseñar el formulario
@@ -142,6 +151,18 @@ public class TicketCommentsController : Controller
         if (!ticketExists)
         {
             return NotFound();
+        }
+
+        var ticket = await context.Tickets.FindAsync(ticketId);
+
+        if (ticket == null)
+        {
+            return NotFound();
+        }
+
+        if (!User.CanAccess(ticket))
+        {
+            return Forbid();
         }
 
         return View("Form", new TicketComment { TicketId = ticketId });
@@ -163,30 +184,36 @@ public class TicketCommentsController : Controller
 
     [Authorize(Roles = RoleNames.Admin + "," + RoleNames.User + "," + RoleNames.Technician)]
     public async Task<IActionResult> Edit(int id)
-{
-    // Buscamos el comentario que se quiere editar.
-    var comment = await context.TicketComments.FindAsync(id);
-
-    if (comment == null)
     {
-        return NotFound();
-    }
+        // Buscamos el comentario que se quiere editar.
+        var comment = await context.TicketComments.FindAsync(id);
 
-    // Solo el autor o un administrador pueden editarlo.
-    if (!CanManageComment(comment))
-    {
-        return Forbid();
-    }
+        if (comment == null)
+        {
+            return NotFound();
+        }
 
-    return View("Form", comment);
-}
+        // Solo el autor o un administrador pueden editarlo.
+        if (!CanManageComment(comment))
+        {
+            return Forbid();
+        }
+
+        return View("Form", comment);
+    }
 
     // POST: /TicketComments/Save
     // Crea o actualiza según el Id: 0 = comentario nuevo, otro valor = comentario que ya existe
     [HttpPost]
-    [Authorize(Roles = RoleNames.Admin + "," + RoleNames.User + "," + RoleNames.Technician)]
     public async Task<IActionResult> Save(TicketComment comment)
     {
+        var isNew = comment.Id == 0;
+        if (!isNew && !User.IsInRole(RoleNames.Admin) &&
+            !User.IsInRole(RoleNames.User) && !User.IsInRole(RoleNames.Technician))
+        {
+            return Forbid();
+        }
+
         // El formulario solo envía TicketId, Message e IsInternal. Los objetos Ticket y Author y el AuthorId
         // no vienen del formulario; como en el modelo no son nulos, MVC los marcaría como "obligatorios"
         // y el formulario nunca validaría: quitamos esas validaciones.
@@ -196,7 +223,7 @@ public class TicketCommentsController : Controller
 
         // Autor del comentario: el usuario que ha iniciado sesión (su Id está en la cookie de sesión)
         var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
-        if (comment.Id == 0 && userId == null)
+        if (isNew && userId == null)
         {
             ModelState.AddModelError(string.Empty, "Tienes que iniciar sesión para escribir un comentario.");
         }
@@ -219,14 +246,18 @@ public class TicketCommentsController : Controller
             return View("Form", comment);
         }
 
-        var isNew = comment.Id == 0;
         if (isNew)
         {
             // CREAR: comprobamos que el ticket existe (el TicketId viaja en un campo oculto)
-            var ticketExists = await context.Tickets.AnyAsync(t => t.Id == comment.TicketId);
-            if (!ticketExists)
+            var ticket = await context.Tickets.FindAsync(comment.TicketId);
+            if (ticket == null)
             {
                 return NotFound();
+            }
+
+            if (!User.CanAccess(ticket))
+            {
+                return Forbid();
             }
 
             // Estos datos no vienen del formulario, los pone el servidor

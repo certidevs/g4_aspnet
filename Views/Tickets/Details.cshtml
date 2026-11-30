@@ -3,7 +3,16 @@
 @{
     ViewData["Title"] = "Detalle de ticket";
     var isAdmin = User.IsInRole(RoleNames.Admin);
-    var canEdit = isAdmin || User.IsInRole(RoleNames.Technician) || User.IsInRole(RoleNames.TeamLeader);
+    var isTechnician = User.IsInRole(RoleNames.Technician);
+    var isTeamLeader = User.IsInRole(RoleNames.TeamLeader);
+    var canEdit = isAdmin || isTechnician || isTeamLeader;
+    var canAddComment = isAdmin || isTechnician || isTeamLeader || User.IsInRole(RoleNames.User);
+    var canViewInternalComments = isAdmin || isTechnician || isTeamLeader;
+    var visibleComments = Model.Comments
+        .Where(comment => !comment.IsInternal || canViewInternalComments)
+        .OrderByDescending(comment => comment.CreatedAt)
+        .ThenByDescending(comment => comment.Id)
+        .ToList();
     var assignedTechnician = Model.AssignedTo?.DisplayName ?? Model.AssignedTo?.UserName ?? "Sin asignar";
     var isCreator = User.Identity?.IsAuthenticated == true
         && User.FindFirstValue(ClaimTypes.NameIdentifier) == Model.CreatedById;
@@ -101,14 +110,14 @@
 <section class="table-panel" aria-labelledby="ticket-comments-heading">
     <div class="table-panel-header">
         <h2 class="h4 mb-0" id="ticket-comments-heading">Comentarios</h2>
-        @if (!User.IsInRole(RoleNames.TeamLeader))
+        @if (canAddComment)
         {
             <a class="btn btn-sm btn-primary" asp-controller="TicketComments" asp-action="Create" asp-route-ticketId="@Model.Id">
                 <i class="bi bi-plus-lg me-1" aria-hidden="true"></i>Añadir comentario
             </a>
         }
     </div>
-    @if (!Model.Comments.Any())
+    @if (visibleComments.Count == 0)
     {
         <div class="table-panel-empty">
             <i class="bi bi-chat-left-text fs-2" aria-hidden="true"></i>
@@ -118,7 +127,7 @@
     else
     {
         <ul class="list-group gap-2" role="list">
-            @foreach (var comment in Model.Comments.OrderByDescending(c => c.CreatedAt).ThenByDescending(c => c.Id))
+            @foreach (var comment in visibleComments)
             {
                 var commentDate = comment.CreatedAt.ToLocalTime();
                 <li class="list-group-item bg-white border rounded-3 p-3">

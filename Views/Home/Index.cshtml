@@ -151,6 +151,7 @@
                 <p>Clientes registrados y sus datos de contacto.</p>
             </a>
         </div>
+        @* @if (!User.IsInRole(RoleNames.User)){
         <div class="col-md-4">
             <a class="zs-card zs-quick d-block h-100" asp-controller="Categories" asp-action="Index">
                 <i class="fa-solid fa-layer-group"></i>
@@ -158,5 +159,6 @@
                 <p>Clasifica cada incidencia para encontrarla antes.</p>
             </a>
         </div>
+        } *@
     </section>
 </div>
