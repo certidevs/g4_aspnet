@@ -32,8 +32,11 @@
                 <select asp-for="Role" class="form-select">
                     <option value="@RoleNames.User">@RoleNames.User</option>
                     <option value="@RoleNames.Admin">@RoleNames.Admin</option>
+                    <option value="@RoleNames.TeamLeader">@RoleNames.TeamLeader</option>
+                    <option value="@RoleNames.Technician">@RoleNames.Technician</option>
                 </select>
             </div>
+            
             <div class="col-md-3 d-flex align-items-end">
                 <div class="form-check mb-2">
                     <input asp-for="IsActive" class="form-check-input" />
