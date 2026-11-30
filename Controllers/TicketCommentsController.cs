@@ -30,6 +30,15 @@ public class TicketCommentsController : Controller
             consulta = consulta.Where(c => !c.IsInternal);
         }
 
+        if (!User.IsInRole(RoleNames.Admin) && !User.IsInRole(RoleNames.TeamLeader))
+        {
+            var userId = User.GetRequiredUserId();
+
+            consulta = User.IsInRole(RoleNames.Technician)
+                ? consulta.Where(c => c.Ticket.AssignedToId == userId)
+                : consulta.Where(c => c.Ticket.CreatedById == userId);
+        }
+
         if (User.IsInRole(RoleNames.Admin))
         {
             var creadores = consulta
