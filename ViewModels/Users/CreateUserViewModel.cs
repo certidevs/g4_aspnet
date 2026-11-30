@@ -40,4 +40,6 @@ public sealed class CreateUserViewModel
 
     [Display(Name = "Avatar")]
     public IFormFile? Avatar { get; set; }
+    [Display(Name = "Empresa")]
+    public int? CompanyId { get; set; }
 }

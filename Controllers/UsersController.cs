@@ -12,11 +12,13 @@ namespace G4AspNet.Controllers;
 /// <summary>Panel administrativo de cuentas, roles, estado y avatares.</summary>
 public sealed class UsersController : Controller
 {
+    private readonly UserManager<ApplicationUser> _userManager;
     private readonly UserService userService;
 
-    public UsersController(UserService userService)
+    public UsersController(UserService userService, UserManager<ApplicationUser> userManager)
     {
         this.userService = userService;
+        this._userManager = userManager;
     }
 
     [HttpGet]
@@ -34,6 +36,7 @@ public sealed class UsersController : Controller
     public IActionResult Create() => View(new CreateUserViewModel());
 
     [HttpPost]
+    [ValidateAntiForgeryToken]
     public async Task<IActionResult> Create(CreateUserViewModel model)
     {
         if (!ModelState.IsValid)

@@ -35,31 +35,43 @@
                     <option value="@RoleNames.User">@RoleNames.TeamLeader</option>
                     <option value="@RoleNames.Admin">@RoleNames.Technician</option>
                 </select>
-            </div>
-            <div class="col-md-3 d-flex align-items-end">
-                <div class="form-check mb-2">
-                    <input asp-for="IsActive" class="form-check-input" />
-                    <label asp-for="IsActive" class="form-check-label"></label>
+                <div class="col-md-3">
+                    <label asp-for="CompanyId" class="form-label"></label>
+                    <select asp-for="CompanyId" asp-items="ViewBag.Companies" class="form-select">
+                        @foreach (var company in ViewBag.Companies)
+                        {
+                            <option value="@company.Value">@company.Text</option>
+                        }
+                    </select>
+                    <span asp-validation-for="CompanyId" class="text-danger"></span>
                 </div>
             </div>
-            <div class="col-md-6">
-                <label asp-for="Password" class="form-label"></label>
-                <input asp-for="Password" class="form-control" />
-                <span asp-validation-for="Password" class="text-danger"></span>
-            </div>
-            <div class="col-md-6">
-                <label asp-for="ConfirmPassword" class="form-label"></label>
-                <input asp-for="ConfirmPassword" class="form-control" />
-                <span asp-validation-for="ConfirmPassword" class="text-danger"></span>
-            </div>
-            <div class="col-12">
-                <label asp-for="Avatar" class="form-label"></label>
-                <input asp-for="Avatar" class="form-control" accept="image/jpeg,image/png,image/gif,image/webp" />
-                <span asp-validation-for="Avatar" class="text-danger"></span>
+        </div>
+        <div class="col-md-3 d-flex align-items-end">
+            <div class="form-check mb-2">
+                <input asp-for="IsActive" class="form-check-input" />
+                <label asp-for="IsActive" class="form-check-label"></label>
             </div>
         </div>
+        <div class="col-md-6">
+            <label asp-for="Password" class="form-label"></label>
+            <input asp-for="Password" class="form-control" />
+            <span asp-validation-for="Password" class="text-danger"></span>
+        </div>
+        <div class="col-md-6">
+            <label asp-for="ConfirmPassword" class="form-label"></label>
+            <input asp-for="ConfirmPassword" class="form-control" />
+            <span asp-validation-for="ConfirmPassword" class="text-danger"></span>
+        </div>
+        <div class="col-12">
+            <label asp-for="Avatar" class="form-label"></label>
+            <input asp-for="Avatar" class="form-control" accept="image/jpeg,image/png,image/gif,image/webp" />
+            <span asp-validation-for="Avatar" class="text-danger"></span>
+        </div>
     </div>
-    <div class="card-footer bg-transparent text-end"><button class="btn btn-primary" type="submit">Crear usuario</button></div>
+</div>
+<div class="card-footer bg-transparent text-end"><button class="btn btn-primary" type="submit">Crear
+    usuario</button></div>
 </form>
 
 @section Scripts {
