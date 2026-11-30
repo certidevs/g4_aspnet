@@ -8,7 +8,10 @@
         <h1 class="h2 mb-1">Empresas</h1>
         <p class="text-secondary mb-0">Empresas clientes que reciben soporte.</p>
     </div>
-    <a class="btn btn-primary" asp-action="Create">Nueva empresa</a>
+    @if (!User.IsInRole(RoleNames.User))
+    {
+        <a class="btn btn-primary" asp-action="Create">Nueva empresa</a>
+    }
 </div>
 
 @if (!Model.Any())
@@ -33,12 +36,15 @@ else
                         <td>@company.Projects.Count</td>
                         <td><span class="badge @(company.IsActive ? "text-bg-success" : "text-bg-secondary")">@(company.IsActive ? "Activa" : "Inactiva")</span></td>
                         <td class="text-end">
+                            @if (!User.IsInRole(RoleNames.User))
+                            {
                             <a class="btn btn-sm btn-outline-primary" asp-action="Details" asp-route-id="@company.Id">Ver</a>
                             <a class="btn btn-sm btn-outline-secondary" asp-action="Edit" asp-route-id="@company.Id">Editar</a>
                             @* Borrar es un POST (un form con botón), nunca un enlace. onsubmit pide confirmación antes de enviarlo *@
                             <form asp-action="Delete" asp-route-id="@company.Id" method="post" class="d-inline" onsubmit="return confirm('¿Eliminar esta empresa?')">
                                 <button class="btn btn-sm btn-outline-danger" type="submit">Eliminar</button>
                             </form>
+                            }
                         </td>
                     </tr>
                 }
