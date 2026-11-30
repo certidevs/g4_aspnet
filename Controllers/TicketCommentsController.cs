@@ -69,12 +69,26 @@ public class TicketCommentsController : Controller
     [Authorize(Roles = RoleNames.Admin + "," + RoleNames.User + "," + RoleNames.Technician)]
     public async Task<IActionResult> Create(int ticketId)
     {
-        var ticketExists = await context.Tickets
-            .AnyAsync(t => t.Id == ticketId);
+        var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
 
-        if (!ticketExists)
+        var ticket = await context.Tickets
+            .AsNoTracking()
+            .FirstOrDefaultAsync(t => t.Id == ticketId);
+
+        if (ticket == null)
         {
             return NotFound();
+        }
+
+        // Comprobamos que el usuario puede comentar en este ticket.
+        var puedeComentar =
+            User.IsInRole(RoleNames.Admin) ||
+            (User.IsInRole(RoleNames.Technician) && ticket.AssignedToId == userId) ||
+            (User.IsInRole(RoleNames.User) && ticket.CreatedById == userId);
+
+        if (!puedeComentar)
+        {
+            return Forbid();
         }
 
         return View("Form", new TicketComment { TicketId = ticketId });
@@ -140,12 +154,24 @@ public class TicketCommentsController : Controller
 
         if (isNew)
         {
-            var ticketExists = await context.Tickets
-                .AnyAsync(t => t.Id == comment.TicketId);
+            var ticket = await context.Tickets
+                .AsNoTracking()
+                .FirstOrDefaultAsync(t => t.Id == comment.TicketId);
 
-            if (!ticketExists)
+            if (ticket == null)
             {
                 return NotFound();
+            }
+
+            // Comprobamos que el usuario puede comentar en este ticket.
+            var puedeComentar =
+                User.IsInRole(RoleNames.Admin) ||
+                (User.IsInRole(RoleNames.Technician) && ticket.AssignedToId == userId) ||
+                (User.IsInRole(RoleNames.User) && ticket.CreatedById == userId);
+
+            if (!puedeComentar)
+            {
+                return Forbid();
             }
 
             comment.AuthorId = userId!;
@@ -153,6 +179,7 @@ public class TicketCommentsController : Controller
 
             context.TicketComments.Add(comment);
         }
+
         else
         {
             var existing = await context.TicketComments
