@@ -2,6 +2,9 @@
 using Microsoft.EntityFrameworkCore;
 using G4AspNet.Data;
 using G4AspNet.Models;
+using Microsoft.AspNetCore.Authorization;
+using System.Security.Claims;
+using Microsoft.AspNetCore.Mvc.Rendering;
 
 namespace G4AspNet.Controllers
 {
@@ -49,6 +52,9 @@ namespace G4AspNet.Controllers
 
         // GET: /Companies/Create
         // Muestra el formulario vacío. Crear y Editar comparten la misma vista: Views/Companies/Form.cshtml
+        
+        [HttpGet]
+        [Authorize(Roles = RoleNames.Admin)]
         public IActionResult Create()
         {
             // new Company() ya trae IsActive = true (valor por defecto del modelo)
@@ -58,6 +64,8 @@ namespace G4AspNet.Controllers
         // GET: /Companies/Edit/1
         // Muestra el mismo formulario, pero relleno con los datos de la empresa.
         // async/await: el servidor no se queda bloqueado mientras la base de datos responde.
+        [HttpGet]
+        [Authorize(Roles = RoleNames.Admin)]
         public async Task<IActionResult> Edit(int id)
         {
             // FindAsync busca por clave primaria y devuelve null si no existe
@@ -74,6 +82,7 @@ namespace G4AspNet.Controllers
         // Un solo método para crear y para editar: si el Id es 0 la empresa es nueva; si no, ya existe.
         // El formulario envía el Id en un campo oculto. MVC rellena el objeto "company" con los datos del formulario.
         [HttpPost]
+        [Authorize(Roles = RoleNames.Admin)]
         public async Task<IActionResult> Save(Company company)
         {
             // Regla de negocio: el CIF (TaxId) no se puede repetir.
@@ -128,6 +137,7 @@ namespace G4AspNet.Controllers
         // POST: /Companies/Delete/1
         // Solo POST: borrar cambia datos, así que nunca se hace con un enlace (GET).
         [HttpPost]
+        [Authorize(Roles = RoleNames.Admin)]   
         public async Task<IActionResult> Delete(int id)
         {
             var company = await context.Companies.FindAsync(id);
