@@ -274,18 +274,22 @@ public class TicketsController : Controller
         }
         else
         {
-            if (!User.CanAccess(ticket))
-            {
-                return Forbid();
-            }
-            // editar: buscar el ticket existente
             var existing = await context.Tickets.FindAsync(ticket.Id);
             if (existing == null)
             {
                 return NotFound();
             }
 
-            if (ticket.Status == TicketStatus.Closed && existing.Status != TicketStatus.Closed)
+            // El formulario del técnico no envía el campo AssignedToId.
+            if (!User.CanAccess(existing))
+            {
+                return Forbid();
+            }
+
+            // Cerrar y reabrir requieren las acciones específicas y su comentario.
+            var isClosed = existing.Status == TicketStatus.Closed;
+            var willBeClosed = ticket.Status == TicketStatus.Closed;
+            if (isClosed != willBeClosed)
             {
                 return Forbid();
             }
