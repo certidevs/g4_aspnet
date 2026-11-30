@@ -90,7 +90,8 @@
 else
 {
     <div class="list-group">
-        @foreach (var comment in Model.Comments.OrderByDescending(c => c.CreatedAt).ThenByDescending(c => c.Id))
+        @foreach (var comment in Model.Comments.Where(c => !c.IsInternal || User.IsInRole(RoleNames.Admin)
+    || User.IsInRole(RoleNames.Technician) || User.IsInRole(RoleNames.TeamLeader)))
         {
             <div class="list-group-item">
                 <div class="d-flex flex-wrap justify-content-between gap-2">
