@@ -116,6 +116,12 @@ public class TicketsController : Controller
             return NotFound();
         }
 
+        // Si el usuario no tiene permisos para ver, le mandamos a una página de acceso denegado
+        if (!User.CanAccess(ticket))
+        {
+            return Forbid();
+        }
+
         return View(ticket);
     }
 
@@ -160,6 +166,12 @@ public class TicketsController : Controller
         if (ticket == null)
         {
             return NotFound();
+        }
+
+        // Si el usuario no tiene permisos para editar, le mandamos a una página de acceso denegado
+        if (!User.CanAccess(ticket))
+        {
+            return Forbid();
         }
 
         await LoadSelectListsAsync();
@@ -243,24 +255,31 @@ public class TicketsController : Controller
 
         if (isNew)
         {
-            // crear: estado Open, fecha y creador los pone el servidor
-            ticket.Status = TicketStatus.Open;
-            if (!isAdmin)
+            // Creamos el objeto ticket porque se estaba pasando entero a la petición, de
+            // esta forma no nos pueden colar un resolvedAt o crear una categoría nueva
+            ticket = new Ticket
             {
-                ticket.AssignedToId = null; // no asignado al crear
-            }
+                Title = ticket.Title,
+                Description = ticket.Description,
+                ProjectId = ticket.ProjectId,
+                CategoryId = ticket.CategoryId,
+                Priority = ticket.Priority,
+                AssignedToId = User.IsInRole(RoleNames.Admin) ? ticket.AssignedToId : null,
+                Status = TicketStatus.Open,
+                CreatedAt = DateTime.UtcNow,
+                CreatedById = userId!
+            };
 
-            ticket.CreatedAt = DateTime.UtcNow;
-            ticket.CreatedById = userId;
             context.Tickets.Add(ticket);
         }
         else
         {
-            var existing = await context.Tickets
-                .Include(t => t.Project)
-                .Include(t => t.Category)
-                .Include(t => t.AssignedTo)
-                .FirstOrDefaultAsync(t => t.Id == ticket.Id);
+            if (!User.CanAccess(ticket))
+            {
+                return Forbid();
+            }
+            // editar: buscar el ticket existente
+            var existing = await context.Tickets.FindAsync(ticket.Id);
             if (existing == null)
             {
                 return NotFound();
