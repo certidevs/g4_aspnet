@@ -1,5 +1,4 @@
 using System.ComponentModel.DataAnnotations;
-using G4AspNet.Models;
 
 namespace G4AspNet.ViewModels.Users;
 
@@ -24,7 +23,7 @@ public sealed class EditUserViewModel
     public string? NewPassword { get; set; }
 
     [Required]
-    public string Role { get; set; } = RoleNames.User;
+    public string Role { get; set; } = string.Empty;
 
     [Display(Name = "Cuenta activa")]
     public bool IsActive { get; set; }

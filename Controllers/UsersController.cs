@@ -53,7 +53,7 @@ public sealed class UsersController : Controller
     }
 
     [HttpGet]
-    public IActionResult Details(string id)
+    public async Task<IActionResult> Details(string id)
     {
         var model = userService.GetProfile(id);
         if (model is null)
@@ -61,6 +61,7 @@ public sealed class UsersController : Controller
             return NotFound();
         }
 
+        ViewBag.Role = await userService.GetRoleAsync(model.User);
         return View(model);
     }
 
