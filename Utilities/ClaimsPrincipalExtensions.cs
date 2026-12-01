@@ -21,6 +21,7 @@ public static class ClaimsPrincipalExtensions
     /// </summary>
     public static bool CanAccess(this ClaimsPrincipal user, Ticket ticket)
     {
+        if(ticket.AdminOnly) return user.IsInRole(RoleNames.Admin);
         if(user.IsInRole(RoleNames.Admin) || user.IsInRole(RoleNames.TeamLeader)) return true;
         var userId = user.GetRequiredUserId();
         if(user.IsInRole(RoleNames.Technician)) return ticket.AssignedToId == userId;

@@ -29,6 +29,11 @@ public class TicketCommentsController : Controller
         {
             consulta = consulta.Where(c => !c.IsInternal);
         }
+        
+        if (!User.IsInRole(RoleNames.Admin))
+        {
+            consulta = consulta.Where(c => !c.Ticket.AdminOnly);
+        }
 
         if (!User.IsInRole(RoleNames.Admin) && !User.IsInRole(RoleNames.TeamLeader))
         {
