@@ -47,15 +47,20 @@ public sealed class UserService
         var rows = new List<UserListItemViewModel>();
         foreach (var user in users)
         {
-            var roles = await userManager.GetRolesAsync(user);
             rows.Add(new UserListItemViewModel
             {
                 User = user,
-                Role = roles.FirstOrDefault() ?? RoleNames.User
+                Role = await GetRoleAsync(user)
             });
         }
 
         return rows;
+    }
+
+    public async Task<string> GetRoleAsync(ApplicationUser user)
+    {
+        var roles = await userManager.GetRolesAsync(user);
+        return roles.FirstOrDefault() ?? RoleNames.User;
     }
 
     /// <summary>Carga los datos de perfil seguros para mostrar o administrar una cuenta.</summary>
@@ -153,7 +158,6 @@ public sealed class UserService
             return null;
         }
 
-        var roles = await userManager.GetRolesAsync(user);
         return new EditUserViewModel
         {
             Id = user.Id,
@@ -161,7 +165,7 @@ public sealed class UserService
             DisplayName = user.DisplayName ?? user.UserName ?? string.Empty,
             Email = user.Email ?? string.Empty,
             IsActive = user.IsActive,
-            Role = roles.FirstOrDefault() ?? RoleNames.User
+            Role = await GetRoleAsync(user)
         };
     }
 

@@ -265,40 +265,6 @@ h1, h2, h3, h4, h5, h6,
   .zs-flow::before { display: none; }
 }
 
-/* Niveles de soporte */
-.zs-level h3 {
-  font-size: 1.15rem;
-  font-weight: 800;
-}
-
-.zs-level-icon {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 2.75rem;
-  height: 2.75rem;
-  border-radius: .85rem;
-  background-color: var(--g4-ash);
-  color: var(--g4-ink);
-  font-size: 1.1rem;
-}
-
-.zs-level-standard .zs-level-icon {
-  background-color: var(--g4-steel);
-  color: #fff;
-}
-
-.zs-level-premium {
-  background-color: var(--g4-ink);
-  border-color: var(--g4-ink);
-  color: var(--g4-beige);
-}
-
-.zs-level-premium .zs-level-icon {
-  background-color: #E8B93A;
-  color: var(--g4-ink);
-}
-
 /* Accesos rápidos */
 .zs-quick {
   color: var(--g4-ink);

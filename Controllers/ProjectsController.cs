@@ -4,7 +4,7 @@ using Microsoft.AspNetCore.Mvc.Rendering; // lo necesita el bloque comentado de 
 using G4AspNet.Data;
 using G4AspNet.Models;
 using Microsoft.AspNetCore.Authorization;
-using G4AspNet.Utilities; // lo necesita el bloque comentado de abajo (Project)
+using G4AspNet.Utilities;
 namespace G4AspNet.Controllers;
 
 public class ProjectsController : Controller
@@ -19,16 +19,8 @@ public class ProjectsController : Controller
     // GET: /Projects
     public IActionResult Index()
     {
-        var userId = User.GetRequiredUserId();
-        // Include carga la empresa de cada proyecto para poder mostrar su nombre
-        var query = context.Projects.Include(p => p.Company).AsQueryable();
-
-        if (!User.IsInRole(RoleNames.Admin) && !User.IsInRole(RoleNames.Technician) && !User.IsInRole(RoleNames.TeamLeader))
-        {
-            query = query.Where(p => p.Company.Users.Any(u => u.Id == userId));
-        }
-
-        var projects = query
+        var projects = VisibleProjects()
+            .Include(p => p.Company)
             .OrderBy(p => p.Name)
             .ToList();
         return View(projects);
@@ -37,10 +29,8 @@ public class ProjectsController : Controller
     // GET: /Projects/Details/1
     public IActionResult Details(int id)
     {
-        // Incluimos la empresa y los tickets del proyecto, que se muestran en el detalle
-        var project = context.Projects
+        var project = ProjectsWithVisibleTickets()
             .Include(p => p.Company)
-            .Include(p => p.Tickets)
             .FirstOrDefault(p => p.Id == id);
         if (project == null)
         {
@@ -48,6 +38,35 @@ public class ProjectsController : Controller
         }
 
         return View(project);
+    }
+
+    private IQueryable<Project> VisibleProjects()
+    {
+        if (User.IsInRole(RoleNames.Admin) || User.IsInRole(RoleNames.Technician) || User.IsInRole(RoleNames.TeamLeader))
+        {
+            return context.Projects;
+        }
+
+        var userId = User.GetRequiredUserId();
+        return context.Projects.Where(p => p.Company.Users.Any(u => u.Id == userId));
+    }
+
+    private IQueryable<Project> ProjectsWithVisibleTickets()
+    {
+        var projects = VisibleProjects().AsNoTracking();
+
+        if (User.IsInRole(RoleNames.Admin) || User.IsInRole(RoleNames.TeamLeader))
+        {
+            return projects.Include(p => p.Tickets);
+        }
+
+        var userId = User.GetRequiredUserId();
+        if (User.IsInRole(RoleNames.Technician))
+        {
+            return projects.Include(p => p.Tickets.Where(t => t.AssignedToId == userId));
+        }
+
+        return projects.Include(p => p.Tickets.Where(t => t.CreatedById == userId));
     }
 
  
