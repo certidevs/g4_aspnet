@@ -1,7 +1,8 @@
 @model IEnumerable<Company>
 @{
     ViewData["Title"] = "Empresas";
-    var showCompanyActions = !User.IsInRole(RoleNames.User);
+    var isAdmin = User.IsInRole(RoleNames.Admin);
+    var showCompanyActions = isAdmin || !User.IsInRole(RoleNames.User);
 }
 
 @section Styles {
@@ -14,7 +15,7 @@
             <h1 class="table-panel-title" id="companies-heading">Empresas</h1>
             <p class="text-secondary mt-1 mb-0">Empresas clientes que reciben soporte.</p>
         </div>
-        @if (showCompanyActions)
+        @if (isAdmin)
         {
             <a class="btn btn-primary" asp-action="Create"><i class="bi bi-plus-lg me-1" aria-hidden="true"></i>Nueva empresa</a>
         }
@@ -62,15 +63,18 @@
                                         <a class="table-row-action" asp-action="Details" asp-route-id="@company.Id" title="Ver" aria-label="Ver empresa">
                                             <i class="bi bi-eye" aria-hidden="true"></i>
                                         </a>
-                                        <a class="table-row-action" asp-action="Edit" asp-route-id="@company.Id" title="Editar" aria-label="Editar empresa">
-                                            <i class="bi bi-pencil" aria-hidden="true"></i>
-                                        </a>
-                                        @* Borrar es un POST y pide confirmación antes de enviarse. *@
-                                        <form asp-action="Delete" asp-route-id="@company.Id" method="post" onsubmit="return confirm('¿Eliminar esta empresa?')">
-                                            <button class="table-row-action table-row-action-delete" type="submit" title="Eliminar" aria-label="Eliminar empresa">
-                                                <i class="bi bi-trash" aria-hidden="true"></i>
-                                            </button>
-                                        </form>
+                                        @if (isAdmin)
+                                        {
+                                            <a class="table-row-action" asp-action="Edit" asp-route-id="@company.Id" title="Editar" aria-label="Editar empresa">
+                                                <i class="bi bi-pencil" aria-hidden="true"></i>
+                                            </a>
+                                            @* Borrar es un POST y pide confirmación antes de enviarse. *@
+                                            <form asp-action="Delete" asp-route-id="@company.Id" method="post" onsubmit="return confirm('¿Eliminar esta empresa?')">
+                                                <button class="table-row-action table-row-action-delete" type="submit" title="Eliminar" aria-label="Eliminar empresa">
+                                                    <i class="bi bi-trash" aria-hidden="true"></i>
+                                                </button>
+                                            </form>
+                                        }
                                     </div>
                                 </td>
                             }

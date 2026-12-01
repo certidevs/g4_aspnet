@@ -52,13 +52,13 @@ public class TicketsController : Controller
         // búsqueda por título, descripción o nombre del proyecto
         if (!string.IsNullOrWhiteSpace(search))
         {
-            // el admin también puede buscar por Id (con o sin '#')
-            var isAdmin = User.IsInRole(RoleNames.Admin);
+            // Admin, Team Leader y Técnico también pueden buscar por ID .
+            var canSearchById = User.IsInRole(RoleNames.Admin) || User.IsInRole(RoleNames.TeamLeader) || User.IsInRole(RoleNames.Technician);
             var hasId = int.TryParse(search.TrimStart('#'), out var searchId);
             query = query.Where(t => t.Title.Contains(search)
                 || t.Description.Contains(search)
                 || t.Project.Name.Contains(search)
-                || (isAdmin && hasId && t.Id == searchId));
+                || (canSearchById && hasId && t.Id == searchId));
         }
         ViewBag.Search = search;
 
