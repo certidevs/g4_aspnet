@@ -2,159 +2,59 @@
 @model TicketComment
 
 @{
-    var esNuevo = Model.Id == 0;
-
-    ViewData["Title"] = esNuevo
-        ? "Nuevo comentario"
-        : "Editar comentario";
-
-    var puedeCrearInternos =
-        User.IsInRole(RoleNames.Admin) ||
-        User.IsInRole(RoleNames.Technician);
+    ViewData["Title"] = "Formulario de comentario";
 }
 
-<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
-    <div>
-        <h1 class="h2 mb-1">
-            @(esNuevo ? "Nuevo comentario" : "Editar comentario")
-        </h1>
-
-        <p class="text-secondary mb-0">
-            @(esNuevo
-                ? "Escribe un comentario en uno de tus tickets."
-                : "Modifica el contenido del comentario.")
-        </p>
-    </div>
-
-    <a class="btn btn-outline-secondary"
-       asp-action="Index">
-        <i class="bi bi-x-circle me-1"></i>
-        Cancelar
-    </a>
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h2 mb-0">Formulario de comentario</h1>
+    <a class="btn btn-outline-secondary" asp-action="Index">Cancelar</a>
 </div>
 
-<div class="card shadow-sm">
-    <div class="card-header bg-light">
-        <h2 class="h5 mb-0">Información del comentario</h2>
-    </div>
+<form asp-action="Save" method="post" class="card">
+    <div class="card-body p-4">
 
-    <form asp-action="Save" method="post">
-        @Html.AntiForgeryToken()
+        <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
 
-        <div class="card-body p-4">
+        <input type="hidden" asp-for="Id" />
+        <input type="hidden" asp-for="TicketId" />
 
-            @* Resumen de los errores de validación. *@
-            <div asp-validation-summary="All"
-                 class="text-danger mb-3">
+        <p class="text-secondary">
+            Comentario dels
+            <a asp-controller="Tickets"
+               asp-action="Details"
+               asp-route-id="@Model.TicketId">
+                ticket #@Model.TicketId
+            </a>
+        </p>
+
+        <div class="row g-3">
+            <div class="col-12">
+                <label asp-for="Message" class="form-label">Mensaje</label>
+                <textarea asp-for="Message" class="form-control" rows="4"></textarea>
+                <span asp-validation-for="Message" class="text-danger"></span>
             </div>
 
-            <input type="hidden" asp-for="Id" />
-
-            @* Al crear, seleccionamos el ticket relacionado. *@
-            @if (esNuevo)
+            @if (User.IsInRole(RoleNames.Admin) || User.IsInRole(RoleNames.Technician))
             {
-                <div class="mb-4">
-                    <label asp-for="TicketId" class="form-label">
-                        Ticket relacionado
-                    </label>
-
-                    <select asp-for="TicketId"
-                            asp-items="ViewBag.Tickets"
-                            class="form-select"
-                            required>
-                        <option value="0">Selecciona un ticket</option>
-                    </select>
-
-                    <span asp-validation-for="TicketId"
-                          class="text-danger">
-                    </span>
-                </div>
-            }
-            else
-            {
-                @* Al editar, conservamos el ticket original. *@
-                <input type="hidden" asp-for="TicketId" />
-
-                <div class="alert alert-light border mb-4">
-                    <strong>Ticket relacionado:</strong>
-
-                    <a asp-controller="Tickets"
-                       asp-action="Details"
-                       asp-route-id="@Model.TicketId"
-                       class="text-decoration-none">
-                        Ticket #@Model.TicketId
-                    </a>
-                </div>
-            }
-
-            <div class="mb-4">
-                <label asp-for="Message" class="form-label">
-                    Mensaje
-                </label>
-
-                <textarea asp-for="Message"
-                          class="form-control"
-                          rows="5"
-                          maxlength="2000"
-                          placeholder="Escribe aquí tu comentario..."></textarea>
-
-                <span asp-validation-for="Message"
-                      class="text-danger">
-                </span>
-
-                <div class="form-text">
-                    Máximo 2000 caracteres.
-                </div>
-            </div>
-
-            @* Solo administradores y técnicos pueden gestionar comentarios internos. *@
-            @if (puedeCrearInternos)
-            {
-                <div class="mb-3">
+                <div class="col-12">
                     <div class="form-check">
-                        <input asp-for="IsInternal"
-                               class="form-check-input" />
-
-                        <label asp-for="IsInternal"
-                               class="form-check-label">
-                            Comentario interno
+                        <input asp-for="IsInternal" class="form-check-input" />
+                        <label asp-for="IsInternal" class="form-check-label">
+                            Comentario interno (solo para el equipo de soporte)
                         </label>
                     </div>
-
-                    <div class="form-text">
-                        Solo los administradores, técnicos y jefes de equipo
-                        podrán consultar estos comentarios.
-                    </div>
-
-                    <span asp-validation-for="IsInternal"
-                          class="text-danger">
-                    </span>
                 </div>
             }
-            else
-            {
-                <div class="alert alert-info mb-0">
-                    <i class="bi bi-info-circle me-1"></i>
-                    Tu comentario será público y podrá ser consultado
-                    por los usuarios que tengan acceso al ticket.
-                </div>
-            }
-
+            <span asp-validation-for="IsInternal" class="text-danger"></span>
         </div>
+    </div>
 
-        <div class="card-footer bg-transparent d-flex flex-wrap justify-content-end gap-2">
-            <a asp-action="Index"
-               class="btn btn-outline-secondary">
-                Cancelar
-            </a>
-
-            <button type="submit" class="btn btn-primary">
-                <i class="bi bi-check-circle me-1"></i>
-                @(esNuevo ? "Añadir comentario" : "Guardar cambios")
-            </button>
-        </div>
-    </form>
-</div>
+    <div class="card-footer bg-transparent text-end">
+        <button class="btn btn-primary" type="submit">
+            @(Model.Id == 0 ? "Añadir comentario" : "Guardar cambios")
+        </button>
+    </div>
+</form>
 
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />
