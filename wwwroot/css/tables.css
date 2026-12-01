@@ -136,6 +136,15 @@
   background-color: #f3f8f4;
 }
 
+.app-table tbody tr.ticket-row-unassigned {
+  background-color: #fff4d6;
+}
+
+.app-table tbody tr.ticket-row-unassigned:hover,
+.app-table tbody tr.ticket-row-unassigned:focus-within {
+  background-color: #ffebba;
+}
+
 .app-table tbody th {
   font-weight: 600;
 }
