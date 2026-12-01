@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using G4AspNet.Data;
 using G4AspNet.Models;
+using G4AspNet.Utilities;
 namespace G4AspNet.Controllers;
 
 public class CategoriesController : Controller
@@ -18,9 +19,7 @@ public class CategoriesController : Controller
     // GET: /Categories
     public IActionResult Index()
     {
-        // Include carga los tickets de cada categoría para poder mostrar cuántos hay
-        var categories = context.Categories
-            .Include(c => c.Tickets)
+        var categories = CategoriesWithVisibleTickets()
             .OrderBy(c => c.Name)
             .ToList();
         return View(categories);
@@ -29,8 +28,7 @@ public class CategoriesController : Controller
     // GET: /Categories/Details/1
     public IActionResult Details(int id)
     {
-        var category = context.Categories
-            .Include(c => c.Tickets)
+        var category = CategoriesWithVisibleTickets()
             .FirstOrDefault(c => c.Id == id);
         if (category == null)
         {
@@ -39,6 +37,25 @@ public class CategoriesController : Controller
 
         return View(category);
     }
+
+    private IQueryable<Category> CategoriesWithVisibleTickets()
+    {
+        var categories = context.Categories.AsNoTracking();
+
+        if (User.IsInRole(RoleNames.Admin) || User.IsInRole(RoleNames.TeamLeader))
+        {
+            return categories.Include(c => c.Tickets);
+        }
+
+        var userId = User.GetRequiredUserId();
+        if (User.IsInRole(RoleNames.Technician))
+        {
+            return categories.Include(c => c.Tickets.Where(t => t.AssignedToId == userId));
+        }
+
+        return categories.Include(c => c.Tickets.Where(t => t.CreatedById == userId));
+    }
+
     [HttpGet]
     [Authorize(Roles = RoleNames.Admin)]
     public IActionResult Create()
