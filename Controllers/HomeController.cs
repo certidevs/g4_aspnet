@@ -2,33 +2,46 @@ using G4AspNet.Data;
 using G4AspNet.Models;
 using System.Diagnostics;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
 namespace G4AspNet.Controllers;
 
-/// <summary>Página de inicio del centro de ayuda: resumen de tickets y niveles de soporte.</summary>
-public sealed class HomeController(ApplicationDbContext context) : Controller
+/// <summary>Página de inicio del centro de ayuda con un resumen de tickets por rol.</summary>
+public sealed class HomeController(ApplicationDbContext context, UserManager<ApplicationUser> userManager) : Controller
 {
     public async Task<IActionResult> Index()
     {
-        // Solo cifras agregadas: la portada es pública y no debe mostrar tickets de nadie.
-        ViewData["OpenTickets"] = await context.Tickets.CountAsync(t => t.Status == TicketStatus.Open);
-        ViewData["InProgressTickets"] = await context.Tickets.CountAsync(t => t.Status == TicketStatus.InProgress || t.Status == TicketStatus.WaitingCustomer);
-        ViewData["ResolvedTickets"] = await context.Tickets.CountAsync(t => t.Status == TicketStatus.Resolved || t.Status == TicketStatus.Closed);
-        ViewData["Companies"] = await context.Companies.CountAsync();
+        var userId = userManager.GetUserId(User);
+        var isAdmin = User.IsInRole(RoleNames.Admin);
+        var isTeamLeader = User.IsInRole(RoleNames.TeamLeader);
+        var isTechnician = User.IsInRole(RoleNames.Technician);
 
-        // Proyectos activos por nivel de soporte y el mejor tiempo de respuesta de cada nivel.
-        var levels = new List<SupportSummary>();
-        foreach (var level in new[] { SupportLevel.Basic, SupportLevel.Standard, SupportLevel.Premium })
+        var tickets = context.Tickets.AsQueryable();
+        if (isTechnician)
         {
-            var projects = context.Projects.Where(p => p.IsActive && p.SupportLevel == level);
-            levels.Add(new SupportSummary(
-                level,
-                await projects.CountAsync(),
-                await projects.Select(p => (int?)p.ResponseTimeHours).MinAsync()));
+            tickets = tickets.Where(t => t.AssignedToId == userId);
         }
-        ViewData["SupportLevels"] = levels;
+        else if (!isAdmin && !isTeamLeader)
+        {
+            tickets = tickets.Where(t => t.CreatedById == userId);
+        }
+
+        var ticketCounts = await tickets
+            .GroupBy(t => t.Status)
+            .Select(group => new { Status = group.Key, Count = group.Count() })
+            .ToDictionaryAsync(group => group.Status, group => group.Count);
+        ViewData["OpenTickets"] = ticketCounts.GetValueOrDefault(TicketStatus.Open);
+        ViewData["InProgressTickets"] = ticketCounts.GetValueOrDefault(TicketStatus.InProgress)
+            + ticketCounts.GetValueOrDefault(TicketStatus.WaitingCustomer);
+        ViewData["ResolvedTickets"] = ticketCounts.GetValueOrDefault(TicketStatus.Resolved)
+            + ticketCounts.GetValueOrDefault(TicketStatus.Closed);
+
+        if (isAdmin)
+        {
+            ViewData["Companies"] = await context.Companies.CountAsync();
+        }
 
         return View();
     }
@@ -39,7 +52,4 @@ public sealed class HomeController(ApplicationDbContext context) : Controller
     {
         RequestId = Activity.Current?.Id ?? HttpContext.TraceIdentifier
     });
-
-    /// <summary>Nivel de soporte, proyectos activos en ese nivel y mejor tiempo de respuesta en horas.</summary>
-    public sealed record SupportSummary(SupportLevel Level, int Projects, int? BestResponseHours);
 }
