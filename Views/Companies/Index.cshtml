@@ -14,7 +14,7 @@
             <h1 class="table-panel-title" id="companies-heading">Empresas</h1>
             <p class="text-secondary mt-1 mb-0">Empresas clientes que reciben soporte.</p>
         </div>
-        @if (showCompanyActions)
+        @if (User.IsInRole(RoleNames.Admin))
         {
             <a class="btn btn-primary" asp-action="Create"><i class="bi bi-plus-lg me-1" aria-hidden="true"></i>Nueva empresa</a>
         }
