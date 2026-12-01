@@ -1,48 +1,83 @@
 @model IEnumerable<Company>
 @{
     ViewData["Title"] = "Empresas";
+    var showCompanyActions = !User.IsInRole(RoleNames.User);
 }
 
-<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
-    <div>
-        <h1 class="h2 mb-1">Empresas</h1>
-        <p class="text-secondary mb-0">Empresas clientes que reciben soporte.</p>
+@section Styles {
+    <link rel="stylesheet" href="~/css/tables.css" asp-append-version="true" />
+}
+
+<div class="table-panel">
+    <div class="table-panel-header">
+        <div>
+            <h1 class="table-panel-title" id="companies-heading">Empresas</h1>
+            <p class="text-secondary mt-1 mb-0">Empresas clientes que reciben soporte.</p>
+        </div>
+        @if (showCompanyActions)
+        {
+            <a class="btn btn-primary" asp-action="Create"><i class="bi bi-plus-lg me-1" aria-hidden="true"></i>Nueva empresa</a>
+        }
     </div>
-    <a class="btn btn-primary" asp-action="Create">Nueva empresa</a>
-</div>
 
-@if (!Model.Any())
-{
-    <div class="alert alert-info">Todavía no hay empresas.</div>
-}
-else
-{
-    <div class="table-responsive border rounded">
-        <table class="table align-middle mb-0">
-            <thead>
-                <tr><th>Empresa</th><th>CIF</th><th>Email</th><th>Teléfono</th><th>Proyectos</th><th>Estado</th><th></th></tr>
-            </thead>
-            <tbody>
-                @foreach (var company in Model)
-                {
+    @if (!Model.Any())
+    {
+        <div class="table-panel-empty">
+            <i class="bi bi-building fs-2" aria-hidden="true"></i>
+            <p class="mt-2 mb-0">Todavía no hay empresas.</p>
+        </div>
+    }
+    else
+    {
+        <div class="app-table-scroll" role="region" aria-labelledby="companies-heading" tabindex="0">
+            <table class="app-table app-table-wide">
+                <thead>
                     <tr>
-                        <td class="fw-semibold">@company.Name</td>
-                        <td>@company.TaxId</td>
-                        <td>@company.Email</td>
-                        <td>@company.Phone</td>
-                        <td>@company.Projects.Count</td>
-                        <td><span class="badge @(company.IsActive ? "text-bg-success" : "text-bg-secondary")">@(company.IsActive ? "Activa" : "Inactiva")</span></td>
-                        <td class="text-end">
-                            <a class="btn btn-sm btn-outline-primary" asp-action="Details" asp-route-id="@company.Id">Ver</a>
-                            <a class="btn btn-sm btn-outline-secondary" asp-action="Edit" asp-route-id="@company.Id">Editar</a>
-                            @* Borrar es un POST (un form con botón), nunca un enlace. onsubmit pide confirmación antes de enviarlo *@
-                            <form asp-action="Delete" asp-route-id="@company.Id" method="post" class="d-inline" onsubmit="return confirm('¿Eliminar esta empresa?')">
-                                <button class="btn btn-sm btn-outline-danger" type="submit">Eliminar</button>
-                            </form>
-                        </td>
+                        <th class="app-table-primary-column" scope="col">Empresa</th>
+                        <th scope="col">CIF</th>
+                        <th scope="col">Email</th>
+                        <th scope="col">Teléfono</th>
+                        <th scope="col">Proyectos</th>
+                        <th scope="col">Estado</th>
+                        @if (showCompanyActions)
+                        {
+                            <th scope="col"><span class="visually-hidden">Acciones</span></th>
+                        }
                     </tr>
-                }
-            </tbody>
-        </table>
-    </div>
-}
+                </thead>
+                <tbody>
+                    @foreach (var company in Model)
+                    {
+                        <tr>
+                            <th scope="row">@company.Name</th>
+                            <td>@company.TaxId</td>
+                            <td>@company.Email</td>
+                            <td>@company.Phone</td>
+                            <td>@company.Projects.Count</td>
+                            <td><span class="table-label @(company.IsActive ? "table-label-sage" : "")">@(company.IsActive ? "Activa" : "Inactiva")</span></td>
+                            @if (showCompanyActions)
+                            {
+                                <td>
+                                    <div class="table-row-actions">
+                                        <a class="table-row-action" asp-action="Details" asp-route-id="@company.Id" title="Ver" aria-label="Ver empresa">
+                                            <i class="bi bi-eye" aria-hidden="true"></i>
+                                        </a>
+                                        <a class="table-row-action" asp-action="Edit" asp-route-id="@company.Id" title="Editar" aria-label="Editar empresa">
+                                            <i class="bi bi-pencil" aria-hidden="true"></i>
+                                        </a>
+                                        @* Borrar es un POST y pide confirmación antes de enviarse. *@
+                                        <form asp-action="Delete" asp-route-id="@company.Id" method="post" onsubmit="return confirm('¿Eliminar esta empresa?')">
+                                            <button class="table-row-action table-row-action-delete" type="submit" title="Eliminar" aria-label="Eliminar empresa">
+                                                <i class="bi bi-trash" aria-hidden="true"></i>
+                                            </button>
+                                        </form>
+                                    </div>
+                                </td>
+                            }
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>

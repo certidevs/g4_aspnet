@@ -2,10 +2,27 @@
 @using System.Security.Claims
 @model Ticket
 
+@{
+    var isAdmin = User.IsInRole(RoleNames.Admin);
+    var isTechnician = User.IsInRole(RoleNames.Technician);
+    var isTeamLeader = User.IsInRole(RoleNames.TeamLeader);
+
+    // Permisos para consultar y añadir comentarios.
+    var canViewInternalComments = isAdmin || isTechnician || isTeamLeader;
+    var canAddComment = isAdmin || isTechnician || User.IsInRole(RoleNames.User);
+
+    // Solo mostramos los comentarios que el usuario puede consultar.
+    var visibleComments = Model.Comments
+        .Where(comment => !comment.IsInternal || canViewInternalComments)
+        .OrderByDescending(comment => comment.CreatedAt)
+        .ThenByDescending(comment => comment.Id)
+        .ToList();
+}
+
 <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
     <h2 class="h4 mb-0">Comentarios</h2>
 
-    @if (!User.IsInRole(RoleNames.TeamLeader))
+    @if (canAddComment)
     {
         <a class="btn btn-sm btn-primary"
            asp-controller="TicketComments"
@@ -16,18 +33,16 @@
     }
 </div>
 
-@if (!Model.Comments.Any())
+@if (!visibleComments.Any())
 {
     <div class="alert alert-info">
-        Este ticket todavía no tiene comentarios.
+        Este ticket todavía no tiene comentarios visibles.
     </div>
 }
 else
 {
     <div class="list-group">
-        @foreach (var comment in Model.Comments
-            .OrderByDescending(c => c.CreatedAt)
-            .ThenByDescending(c => c.Id))
+        @foreach (var comment in visibleComments)
         {
             <div class="list-group-item">
                 <div class="d-flex flex-wrap justify-content-between gap-2">
@@ -52,9 +67,10 @@ else
                 <p class="mb-0">@comment.Message</p>
 
                 @{
+                    // Solo el administrador o el autor pueden gestionar el comentario.
                     var canManageComment =
-                        !User.IsInRole(RoleNames.TeamLeader) &&
-                        (User.IsInRole(RoleNames.Admin) ||
+                        !isTeamLeader &&
+                        (isAdmin ||
                          User.FindFirstValue(ClaimTypes.NameIdentifier) == comment.AuthorId);
                 }
 
@@ -73,6 +89,7 @@ else
                               asp-route-id="@comment.Id"
                               method="post"
                               onsubmit="return confirm('¿Eliminar este comentario?')">
+
                             <button class="btn btn-sm btn-outline-danger" type="submit">
                                 Eliminar
                             </button>

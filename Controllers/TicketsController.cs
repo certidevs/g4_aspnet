@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using System.Security.Claims;
@@ -14,10 +15,12 @@ public class TicketsController : Controller
 
     // acceso a la base de datos
     private readonly ApplicationDbContext context;
+    private readonly UserManager<ApplicationUser> userManager;
 
-    public TicketsController(ApplicationDbContext context)
+    public TicketsController(ApplicationDbContext context, UserManager<ApplicationUser> userManager)
     {
         this.context = context;
+        this.userManager = userManager;
     }
 
     // GET: /Tickets
@@ -117,6 +120,12 @@ public class TicketsController : Controller
 
         if (ticket == null) return NotFound();
 
+        // Si el usuario no tiene permisos para ver, le mandamos a una página de acceso denegado
+        if (!User.CanAccess(ticket))
+        {
+            return Forbid();
+        }
+
         return View(ticket);
     }
 
@@ -152,8 +161,8 @@ public class TicketsController : Controller
         return View("Form", new Ticket());
     }
 
-    // GET: /Tickets/Edit/1 - Solo admin y técnico pueden editar tickets
-    [Authorize(Roles = RoleNames.Admin + "," + RoleNames.Technician)]
+    // GET: /Tickets/Edit/1 - Admin, técnico y team leader pueden editar tickets
+    [Authorize(Roles = RoleNames.Admin + "," + RoleNames.Technician + "," + RoleNames.TeamLeader)]
     public async Task<IActionResult> Edit(int id)
     {
         // buscar el ticket por Id
@@ -163,20 +172,29 @@ public class TicketsController : Controller
             return NotFound();
         }
 
+        // Si el usuario no tiene permisos para editar, le mandamos a una página de acceso denegado
+        if (!User.CanAccess(ticket))
+        {
+            return Forbid();
+        }
+
         await LoadSelectListsAsync();
         // mismo formulario, relleno con el ticket
         return View("Form", ticket);
     }
 
-    // POST: /Tickets/Save - Solo usuarios, admin y técnico pueden guardar tickets
+    // POST: /Tickets/Save - Usuarios crean; admin, técnico y team leader editan
     [HttpPost]
-    [Authorize(Roles = RoleNames.Admin + "," + RoleNames.Technician + "," + RoleNames.User)]
+    [Authorize(Roles = RoleNames.Admin + "," + RoleNames.Technician + "," + RoleNames.TeamLeader + "," + RoleNames.User)]
     public async Task<IActionResult> Save(Ticket ticket)
     {
-        // crear: cliente o admin; editar: admin o técnico
-        var canSave = ticket.Id == 0
-            ? User.IsInRole(RoleNames.User) || User.IsInRole(RoleNames.Admin)
-            : User.IsInRole(RoleNames.Admin) || User.IsInRole(RoleNames.Technician);
+        var isNew = ticket.Id == 0;
+        var isAdmin = User.IsInRole(RoleNames.Admin);
+        var isTeamLeader = User.IsInRole(RoleNames.TeamLeader);
+        var canAssign = isAdmin || isTeamLeader;
+        var canSave = isNew
+            ? isAdmin || User.IsInRole(RoleNames.User)
+            : canAssign || User.IsInRole(RoleNames.Technician);
         if (!canSave)
         {
             return Forbid();
@@ -195,20 +213,30 @@ public class TicketsController : Controller
             ModelState.Remove(nameof(Ticket.AssignedToId));
         }
 
-        if (ticket.Id == 0)
+        if (isNew)
         {
             ModelState.Remove(nameof(Ticket.AssignedToId));
         }
 
+        ApplicationUser? selectedTechnician = null;
+        if (canAssign && ticket.AssignedToId != null)
+        {
+            selectedTechnician = await userManager.FindByIdAsync(ticket.AssignedToId);
+            if (selectedTechnician == null || !await userManager.IsInRoleAsync(selectedTechnician, RoleNames.Technician))
+            {
+                ModelState.AddModelError(nameof(Ticket.AssignedToId), "Selecciona un técnico válido.");
+            }
+        }
+
         // Id del usuario logueado
         var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
-        if (ticket.Id == 0 && userId == null)
+        if (userId == null)
         {
-            ModelState.AddModelError(string.Empty, "Tienes que iniciar sesión para crear un ticket.");
+            return Forbid();
         }
         var projects = context.Projects.AsQueryable();
         // El cliente solo puede crear tickets para proyectos activos de su empresa.
-        if (ticket.Id == 0 && !User.IsInRole(RoleNames.Admin))
+        if (isNew && !isAdmin)
         {
             projects = GetCompanyProjects(userId);
             if (!await projects.AnyAsync(p => p.Id == ticket.ProjectId))
@@ -229,50 +257,120 @@ public class TicketsController : Controller
             return View("Form", ticket);
         }
 
-        // Id 0 = ticket nuevo
-        var isNew = ticket.Id == 0;
         if (isNew)
         {
-            // crear: estado Open, fecha y creador los pone el servidor
-            ticket.Status = TicketStatus.Open;
-            if (!User.IsInRole(RoleNames.Admin))
+            // Creamos el objeto ticket porque se estaba pasando entero a la petición, de
+            // esta forma no nos pueden colar un resolvedAt o crear una categoría nueva
+            ticket = new Ticket
             {
-                ticket.AssignedToId = null; // no asignado al crear
-            }
+                Title = ticket.Title,
+                Description = ticket.Description,
+                ProjectId = ticket.ProjectId,
+                CategoryId = ticket.CategoryId,
+                Priority = ticket.Priority,
+                AssignedToId = User.IsInRole(RoleNames.Admin) ? ticket.AssignedToId : null,
+                Status = TicketStatus.Open,
+                CreatedAt = DateTime.UtcNow,
+                CreatedById = userId!
+            };
 
-            ticket.CreatedAt = DateTime.UtcNow;
-            ticket.CreatedById = userId!;
             context.Tickets.Add(ticket);
-
         }
         else
         {
-            // editar: buscar el ticket existente
             var existing = await context.Tickets.FindAsync(ticket.Id);
             if (existing == null)
             {
                 return NotFound();
             }
 
-            if (ticket.Status == TicketStatus.Closed && existing.Status != TicketStatus.Closed)
+            // El formulario del técnico no envía el campo AssignedToId.
+            if (!User.CanAccess(existing))
             {
                 return Forbid();
             }
 
-            // copiar solo los campos del formulario
-            existing.Title = ticket.Title;
-            existing.Description = ticket.Description;
-            //existing.Priority = ticket.Priority;
-            existing.Status = ticket.Status;
-            //existing.ProjectId = ticket.ProjectId;
-            existing.CategoryId = ticket.CategoryId;
-            existing.AssignedToId = ticket.AssignedToId;
-
-            if (User.IsInRole(RoleNames.Admin))
+            // Cerrar y reabrir requieren las acciones específicas y su comentario.
+            var isClosed = existing.Status == TicketStatus.Closed;
+            var willBeClosed = ticket.Status == TicketStatus.Closed;
+            if (isClosed != willBeClosed)
             {
+                return Forbid();
+            }
+
+            var changeMessages = new List<string>();
+            var editorRole = isAdmin ? "Admin" : isTeamLeader ? "Team Leader" : "Técnico";
+
+            if (existing.Title != ticket.Title)
+            {
+                changeMessages.Add($"{editorRole} cambió el título de \"{existing.Title}\" a \"{ticket.Title}\".");
+                existing.Title = ticket.Title;
+            }
+
+            if (existing.Description != ticket.Description)
+            {
+                changeMessages.Add($"{editorRole} actualizó la descripción del ticket.");
+                existing.Description = ticket.Description;
+            }
+
+            if (canAssign && existing.Priority != ticket.Priority)
+            {
+                changeMessages.Add(
+                    $"{editorRole} cambió la prioridad de {GetPriorityName(existing.Priority)} a {GetPriorityName(ticket.Priority)}.");
                 existing.Priority = ticket.Priority;
+            }
+
+            if (isAdmin && existing.ProjectId != ticket.ProjectId)
+            {
+                var newProjectName = await context.Projects
+                    .Where(p => p.Id == ticket.ProjectId)
+                    .Select(p => p.Name)
+                    .FirstOrDefaultAsync() ?? ticket.ProjectId.ToString();
+                var oldProjectName = existing.Project?.Name ?? existing.ProjectId.ToString();
+                changeMessages.Add($"{editorRole} cambió el proyecto de {oldProjectName} a {newProjectName}.");
                 existing.ProjectId = ticket.ProjectId;
+            }
+
+            if (existing.CategoryId != ticket.CategoryId)
+            {
+                var newCategoryName = await context.Categories
+                    .Where(c => c.Id == ticket.CategoryId)
+                    .Select(c => c.Name)
+                    .FirstOrDefaultAsync() ?? ticket.CategoryId.ToString();
+                var oldCategoryName = existing.Category?.Name ?? existing.CategoryId.ToString();
+                changeMessages.Add($"{editorRole} cambió la categoría de {oldCategoryName} a {newCategoryName}.");
+                existing.CategoryId = ticket.CategoryId;
+            }
+
+            if (canAssign && existing.AssignedToId != ticket.AssignedToId)
+            {
+                var oldTechnician = existing.AssignedTo?.DisplayName
+                    ?? existing.AssignedTo?.UserName
+                    ?? "Sin asignar";
+                var newTechnician = selectedTechnician?.DisplayName
+                    ?? selectedTechnician?.UserName
+                    ?? "Sin asignar";
+                changeMessages.Add($"{editorRole} cambió el técnico asignado de {oldTechnician} a {newTechnician}.");
                 existing.AssignedToId = ticket.AssignedToId;
+            }
+
+            if (existing.Status != ticket.Status)
+            {
+                changeMessages.Add(
+                    $"{editorRole} cambió el estado de {GetStatusName(existing.Status)} a {GetStatusName(ticket.Status)}.");
+                existing.Status = ticket.Status;
+            }
+
+            var changedAt = DateTime.UtcNow;
+            foreach (var message in changeMessages)
+            {
+                context.TicketComments.Add(new TicketComment
+                {
+                    TicketId = existing.Id,
+                    AuthorId = userId,
+                    Message = message,
+                    CreatedAt = changedAt
+                });
             }
 
             // ResolvedAt: se rellena al resolver/cerrar, se vacía si se reabre
@@ -389,6 +487,31 @@ public class TicketsController : Controller
         return RedirectToAction(nameof(Index));
     }
 
+    private static string GetStatusName(TicketStatus status)
+    {
+        return status switch
+        {
+            TicketStatus.Open => "Abierto",
+            TicketStatus.InProgress => "En progreso",
+            TicketStatus.WaitingCustomer => "Espera de cliente",
+            TicketStatus.Resolved => "Resuelto",
+            TicketStatus.Closed => "Cerrado",
+            _ => status.ToString()
+        };
+    }
+
+    private static string GetPriorityName(TicketPriority priority)
+    {
+        return priority switch
+        {
+            TicketPriority.Low => "Baja",
+            TicketPriority.Medium => "Media",
+            TicketPriority.High => "Alta",
+            TicketPriority.Urgent => "Urgente",
+            _ => priority.ToString()
+        };
+    }
+
     private IQueryable<Project> GetCompanyProjects(string? userId)
     {
         return context.Projects.Where(p => p.IsActive && p.Company.IsActive && p.Company.Users.Any(u => u.Id == userId));
@@ -403,8 +526,7 @@ public class TicketsController : Controller
         var categories = await context.Categories.OrderBy(c => c.Name).ToListAsync();
         ViewBag.Categories = new SelectList(categories, "Id", "Name");
 
-        // técnico: de momento cualquier usuario
-        var users = await context.Users.OrderBy(u => u.UserName).ToListAsync();
-        ViewBag.Technicians = new SelectList(users, "Id", "UserName");
+        var technicians = await userManager.GetUsersInRoleAsync(RoleNames.Technician);
+        ViewBag.Technicians = new SelectList(technicians.OrderBy(user => user.UserName), "Id", "UserName");
     }
 }
