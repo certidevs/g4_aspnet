@@ -165,7 +165,8 @@ public sealed class UserService
             DisplayName = user.DisplayName ?? user.UserName ?? string.Empty,
             Email = user.Email ?? string.Empty,
             IsActive = user.IsActive,
-            Role = await GetRoleAsync(user)
+            Role = await GetRoleAsync(user),
+            CompanyId = user.CompanyId
         };
     }
 
@@ -188,9 +189,15 @@ public sealed class UserService
             return Failure("El usuario no existe.");
         }
 
+        if (model.CompanyId != null && !await context.Companies.AnyAsync(c => c.Id == model.CompanyId))
+        {
+            return Failure("La empresa seleccionada no existe.");
+        }
+
         user.DisplayName = model.DisplayName.Trim();
         user.Email = model.Email.Trim();
         user.IsActive = model.IsActive;
+        user.CompanyId = model.Role == RoleNames.User ? model.CompanyId : null;
 
         var updateResult = await userManager.UpdateAsync(user);
         if (!updateResult.Succeeded)
@@ -307,6 +314,11 @@ public sealed class UserService
         }
 
         return result;
+    }
+
+    public async Task<List<Company>> GetCompaniesAsync()
+    {
+        return await context.Companies.AsNoTracking().OrderBy(c => c.Name).ToListAsync();
     }
 
     private static IdentityResult Failure(string message) =>
