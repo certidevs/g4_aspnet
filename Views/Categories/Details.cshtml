@@ -3,52 +3,79 @@
     ViewData["Title"] = "Detalle de categoría";
 }
 
-<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
-    <h1 class="h2 mb-0">@Model.Name</h1>
-    <div class="d-flex gap-2">
+@section Styles {
+    <link rel="stylesheet" href="~/css/tables.css" asp-append-version="true" />
+}
+
+<section class="table-panel mb-4" aria-labelledby="category-heading">
+    <header class="table-panel-header flex-nowrap">
+        <div class="mw-100">
+            <a class="d-inline-flex align-items-center gap-2 small fw-semibold mb-2 link-offset-2 link-underline-opacity-0 link-underline-opacity-100-hover" asp-action="Index">
+                <i class="bi bi-arrow-left" aria-hidden="true"></i>Categorías
+            </a>
+            <h1 class="table-panel-title text-break" id="category-heading">@Model.Name</h1>
+        </div>
         @if (User.IsInRole(RoleNames.Admin))
         {
-            <a class="btn btn-outline-primary" asp-action="Edit" asp-route-id="@Model.Id">Editar</a>
-            <form asp-action="Delete" asp-route-id="@Model.Id" method="post" onsubmit="return confirm('¿Eliminar esta categoría?')">
-                <button class="btn btn-outline-danger" type="submit">Eliminar</button>
-            </form>
+            <div class="d-flex gap-2">
+                <a class="btn btn-primary" asp-action="Edit" asp-route-id="@Model.Id">
+                    <i class="bi bi-pencil me-1" aria-hidden="true"></i>Editar
+                </a>
+                <form asp-action="Delete" asp-route-id="@Model.Id" method="post" onsubmit="return confirm('¿Eliminar esta categoría?')">
+                    <button class="btn btn-outline-danger" type="submit">
+                        <i class="bi bi-trash me-1" aria-hidden="true"></i>Eliminar
+                    </button>
+                </form>
+            </div>
         }
-    </div>
-</div>
+    </header>
 
-<div class="card mb-4">
-    <div class="card-body p-4">
-        <dl class="row mb-0">
-            <dt class="col-sm-3">Descripción</dt><dd class="col-sm-9">@Model.Description</dd>
-            <dt class="col-sm-3">Tickets</dt><dd class="col-sm-9">@Model.Tickets.Count</dd>
-        </dl>
+    <div class="bg-light border rounded-3 p-3">
+        <h2 class="h5 mb-2">Descripción</h2>
+        <p class="mb-0 text-break" style="white-space: pre-line">@(string.IsNullOrWhiteSpace(Model.Description) ? "Sin descripción." : Model.Description)</p>
     </div>
-    <div class="card-footer bg-transparent"><a class="btn btn-outline-secondary" asp-action="Index">Volver a categorías</a></div>
-</div>
+</section>
 
-<h2 class="h4">Tickets de esta categoría</h2>
-@if (!Model.Tickets.Any())
-{
-    <div class="alert alert-info">Todavía no hay tickets en esta categoría.</div>
-}
-else
-{
-    <div class="table-responsive border rounded">
-        <table class="table align-middle mb-0">
-            <thead>
-                <tr><th>Título</th><th>Estado</th><th>Prioridad</th><th></th></tr>
-            </thead>
-            <tbody>
-                @foreach (var ticket in Model.Tickets.OrderByDescending(t => t.CreatedAt))
-                {
+<section class="table-panel" aria-labelledby="category-tickets-heading">
+    <div class="table-panel-header flex-nowrap">
+        <h2 class="h4 mb-0" id="category-tickets-heading">Tickets de esta categoría</h2>
+        <span class="table-label">@Model.Tickets.Count @(Model.Tickets.Count == 1 ? "ticket" : "tickets")</span>
+    </div>
+    @if (Model.Tickets.Count == 0)
+    {
+        <div class="table-panel-empty">
+            <i class="bi bi-ticket-perforated fs-2" aria-hidden="true"></i>
+            <p class="mt-2 mb-0">No hay tickets para mostrar.</p>
+        </div>
+    }
+    else
+    {
+        <div class="app-table-scroll overflow-hidden">
+            <table class="app-table">
+                <thead>
                     <tr>
-                        <td class="fw-semibold">@ticket.Title</td>
-                        <td>@Html.DisplayFor(modelItem => ticket.Status)</td>
-                        <td>@Html.DisplayFor(modelItem => ticket.Priority)</td>
-                        <td class="text-end"><a class="btn btn-sm btn-outline-primary" asp-controller="Tickets" asp-action="Details" asp-route-id="@ticket.Id">Ver</a></td>
+                        <th class="app-table-primary-column" scope="col">Título</th>
+                        <th scope="col">Estado</th>
+                        <th scope="col">Prioridad</th>
+                        <th scope="col"><span class="visually-hidden">Acciones</span></th>
                     </tr>
-                }
-            </tbody>
-        </table>
-    </div>
-}
+                </thead>
+                <tbody>
+                    @foreach (var ticket in Model.Tickets.OrderByDescending(t => t.CreatedAt))
+                    {
+                        <tr>
+                            <th scope="row">@ticket.Title</th>
+                            <td><span class="table-label">@Html.DisplayFor(modelItem => ticket.Status)</span></td>
+                            <td><span class="table-label">@Html.DisplayFor(modelItem => ticket.Priority)</span></td>
+                            <td class="text-end">
+                                <a class="btn btn-sm btn-outline-primary text-nowrap" asp-controller="Tickets" asp-action="Details" asp-route-id="@ticket.Id" aria-label="Ver ticket: @ticket.Title">
+                                    Ver <i class="bi bi-arrow-right ms-1" aria-hidden="true"></i>
+                                </a>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>
