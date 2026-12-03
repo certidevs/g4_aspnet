@@ -51,6 +51,13 @@
                 <span asp-validation-for="Role" class="text-danger"></span>
             </div>
             <div>
+                <label asp-for="CompanyId" class="form-label"></label>
+                <select asp-for="CompanyId" asp-items="(SelectList)ViewBag.Companies" class="form-select">
+                    <option value="">(Sin empresa seleccionada)</option>
+                </select>
+                <span asp-validation-for="CompanyId" class="text-danger"></span>
+            </div>
+            <div>
                 <label asp-for="NewPassword" class="form-label"></label>
                 <input asp-for="NewPassword" class="form-control" autocomplete="new-password" />
                 <span asp-validation-for="NewPassword" class="text-danger"></span>
