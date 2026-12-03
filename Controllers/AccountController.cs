@@ -108,6 +108,7 @@ public sealed class AccountController : Controller
 
         await signInManager.SignInAsync(user, isPersistent: false);
         TempData["Message"] = "Tu cuenta se ha creado correctamente.";
+        TempData["isNewUser"] = true;
         return RedirectToAction("Index", "Home");
     }
 

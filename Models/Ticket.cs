@@ -32,6 +32,9 @@ public class Ticket
 
     public int CategoryId { get; set; }
     public Category Category { get; set; } = null!;
+    
+    /// <summary>Si es true, solo los administradores pueden ver y gestionar el ticket.</summary>
+    public bool AdminOnly { get; set; }
 
     // Colección inversa de TicketComment.Ticket.
     public ICollection<TicketComment> Comments { get; set; } = new List<TicketComment>();

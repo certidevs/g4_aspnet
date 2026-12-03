@@ -28,7 +28,8 @@ public static class DbInitializer
             context.Companies.AddRange(
                 new Company { Name = "TechCorp Solutions", TaxId = "A12345678", Email = "soporte@techcorp.example", Phone = "910000001" },
                 new Company { Name = "Innovación Digital S.L.", TaxId = "B98765432", Email = "contacto@innovaciondigital.example", Phone = "910000002" },
-                new Company { Name = "Fundación Horizonte", TaxId = "G11223344", Email = "info@fundacionhorizonte.example", Phone = "910000003" }
+                new Company { Name = "Fundación Horizonte", TaxId = "G11223344", Email = "info@fundacionhorizonte.example", Phone = "910000003" },
+                new Company { Name = "Sin empresa", TaxId = "Z0000000", Email = "lorem@ipsum.example", Phone = "000000000" }
             );
             await context.SaveChangesAsync();
         }
@@ -42,7 +43,8 @@ public static class DbInitializer
                 new Project { Name = "Gmail", Description = "Creacion de la plataforma de correo", SupportLevel = SupportLevel.Premium, ResponseTimeHours = 2, CompanyId = 2 },
                 new Project { Name = "YoutubeMusic", Description = "Creacion de videos musicales", SupportLevel = SupportLevel.Standard, ResponseTimeHours = 3, CompanyId = 1 },
                 new Project { Name = "Portal de voluntariado", Description = "Web para gestionar voluntarios y donaciones", SupportLevel = SupportLevel.Basic, ResponseTimeHours = 48, CompanyId = 3 },
-                new Project { Name = "Intranet antigua", Description = "Proyecto finalizado, ya sin soporte", SupportLevel = SupportLevel.Basic, ResponseTimeHours = 72, IsActive = false, CompanyId = 2 }
+                new Project { Name = "Intranet antigua", Description = "Proyecto finalizado, ya sin soporte", SupportLevel = SupportLevel.Basic, ResponseTimeHours = 72, IsActive = false, CompanyId = 2 },
+                new Project { Name = "Sin proyecto", Description = "Proyecto para los usuarios recién creados", SupportLevel = SupportLevel.Basic, ResponseTimeHours = 48, CompanyId = 4}
             );
             await context.SaveChangesAsync();
         }
