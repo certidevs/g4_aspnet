@@ -4,31 +4,42 @@
     ViewData["Title"] = "Editar usuario";
 }
 
-<div class="d-flex justify-content-between align-items-center mb-3">
-    <h1 class="h2 mb-0">Editar usuario</h1>
-    <a class="btn btn-outline-secondary" asp-action="Details" asp-route-id="@Model.Id">Cancelar</a>
-</div>
+@section Styles {
+    <link rel="stylesheet" href="~/css/editor-form.css" asp-append-version="true" />
+}
 
-<form method="post" class="card">
+<form asp-action="Edit" asp-route-id="@Model.Id" method="post" class="zs-card editor-form p-4" style="min-width: 44rem" aria-labelledby="user-edit-heading">
+    <header class="mb-4">
+        <h1 class="mb-0" id="user-edit-heading" style="font-size: 3rem">Editar usuario</h1>
+    </header>
+
+    <div asp-validation-summary="ModelOnly" class="editor-form-errors text-danger" role="alert"></div>
     <input asp-for="Id" type="hidden" />
-    <div class="card-body p-4">
-        <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
-        @if (ImageStorage.GetUrl(Model.CurrentAvatarFileName) is string avatarUrl)
-        {
-            <img class="avatar mb-3" src="@avatarUrl" alt="Avatar actual" />
-        }
-        <div class="row g-3">
-            <div class="col-md-6">
+
+    <div class="d-flex gap-4">
+        <section class="editor-form-panel col d-flex flex-column justify-content-center p-4" aria-labelledby="user-profile-heading">
+            <div class="d-flex align-items-center gap-2 mb-3">
+                @if (ImageStorage.GetUrl(Model.CurrentAvatarFileName) is string avatarUrl)
+                {
+                    <img class="avatar" src="@avatarUrl" alt="Avatar actual" />
+                }
+                <h2 class="h5 mb-0" id="user-profile-heading">Datos del usuario</h2>
+            </div>
+            <div class="mb-3">
                 <label asp-for="DisplayName" class="form-label"></label>
                 <input asp-for="DisplayName" class="form-control" />
                 <span asp-validation-for="DisplayName" class="text-danger"></span>
             </div>
-            <div class="col-md-6">
+            <div>
                 <label asp-for="Email" class="form-label"></label>
                 <input asp-for="Email" class="form-control" />
                 <span asp-validation-for="Email" class="text-danger"></span>
             </div>
-            <div class="col-md-6">
+        </section>
+
+        <section class="editor-form-panel col-4 d-grid gap-3 p-4" aria-labelledby="user-access-heading">
+            <h2 class="h5 mb-0" id="user-access-heading">Acceso y permisos</h2>
+            <div>
                 <label asp-for="Role" class="form-label"></label>
                 <select asp-for="Role" class="form-select">
                     <option value="">Selecciona un rol</option>
@@ -39,30 +50,26 @@
                 </select>
                 <span asp-validation-for="Role" class="text-danger"></span>
             </div>
-            <div class="col-md-6">
-                <label asp-for="CompanyId" class="form-label"></label>
-                <select asp-for="CompanyId" asp-items="(SelectList)ViewBag.Companies" class="form-select">
-                    <option value="">(Sin empresa seleccionada)</option>
-                </select>
-                <span asp-validation-for="CompanyId" class="text-danger"></span>
-            </div>
-            <div class="col-md-6">
+            <div>
                 <label asp-for="NewPassword" class="form-label"></label>
                 <input asp-for="NewPassword" class="form-control" autocomplete="new-password" />
                 <span asp-validation-for="NewPassword" class="text-danger"></span>
             </div>
-            <div class="col-12">
-                <div class="form-check">
-                    <input asp-for="IsActive" class="form-check-input" />
-                    <label asp-for="IsActive" class="form-check-label"></label>
-                </div>
+            <div class="form-check">
+                <input asp-for="IsActive" class="form-check-input" />
+                <label asp-for="IsActive" class="form-check-label"></label>
             </div>
-        </div>
+        </section>
     </div>
-    <div class="card-footer bg-transparent text-end"><button class="btn btn-primary" type="submit">Guardar
-        cambios</button></div>
-    </form>
 
-    @section Scripts {
-        <partial name="_ValidationScriptsPartial" />
-    }
+    <footer class="editor-form-actions d-flex justify-content-end gap-2">
+        <a class="btn btn-outline-primary" asp-action="Details" asp-route-id="@Model.Id">Cancelar</a>
+        <button class="btn btn-primary" type="submit">
+            <i class="bi bi-check-lg me-1" aria-hidden="true"></i>Guardar cambios
+        </button>
+    </footer>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
