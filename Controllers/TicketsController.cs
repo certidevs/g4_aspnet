@@ -580,6 +580,6 @@ public class TicketsController : Controller
         ViewBag.Categories = new SelectList(categories, "Id", "Name");
 
         var technicians = await userManager.GetUsersInRoleAsync(RoleNames.Technician);
-        ViewBag.Technicians = new SelectList(technicians.OrderBy(user => user.UserName), "Id", "UserName");
+        ViewBag.Technicians = new SelectList(technicians.OrderBy(user => user.DisplayName), "Id", "DisplayName");
     }
 }

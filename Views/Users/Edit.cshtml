@@ -42,7 +42,7 @@
             <div class="col-md-6">
                 <label asp-for="CompanyId" class="form-label"></label>
                 <select asp-for="CompanyId" asp-items="(SelectList)ViewBag.Companies" class="form-select">
-                    <option value="">(Sin empresa)</option>
+                    <option value="">(Sin empresa seleccionada)</option>
                 </select>
                 <span asp-validation-for="CompanyId" class="text-danger"></span>
             </div>
