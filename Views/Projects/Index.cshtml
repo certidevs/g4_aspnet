@@ -38,10 +38,7 @@
                         <th scope="col">Nivel de soporte</th>
                         <th scope="col">Tiempo de respuesta</th>
                         <th scope="col">Estado</th>
-                        @if (isAdmin)
-                        {
-                            <th scope="col"><span class="visually-hidden">Acciones</span></th>
-                        }
+                        <th scope="col"><span class="visually-hidden">Acciones</span></th>
                     </tr>
                 </thead>
                 <tbody>
@@ -53,13 +50,13 @@
                             <td><span class="table-label">@Html.DisplayFor(modelItem => project.SupportLevel)</span></td>
                             <td>@project.ResponseTimeHours h</td>
                             <td><span class="table-label @(project.IsActive ? "table-label-sage" : "")">@(project.IsActive ? "Activo" : "Inactivo")</span></td>
-                            @if (isAdmin)
-                            {
-                                <td>
-                                    <div class="table-row-actions">
-                                        <a class="table-row-action" asp-action="Details" asp-route-id="@project.Id" title="Ver" aria-label="Ver proyecto">
-                                            <i class="bi bi-eye" aria-hidden="true"></i>
-                                        </a>
+                            <td>
+                                <div class="table-row-actions">
+                                    <a class="table-row-action" asp-action="Details" asp-route-id="@project.Id" title="Ver" aria-label="Ver proyecto">
+                                        <i class="bi bi-eye" aria-hidden="true"></i>
+                                    </a>
+                                    @if (isAdmin)
+                                    {
                                         <a class="table-row-action" asp-action="Edit" asp-route-id="@project.Id" title="Editar" aria-label="Editar proyecto">
                                             <i class="bi bi-pencil" aria-hidden="true"></i>
                                         </a>
@@ -68,9 +65,9 @@
                                                 <i class="bi bi-trash" aria-hidden="true"></i>
                                             </button>
                                         </form>
-                                    </div>
-                                </td>
-                            }
+                                    }
+                                </div>
+                            </td>
                         </tr>
                     }
                 </tbody>
