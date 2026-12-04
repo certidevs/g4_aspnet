@@ -89,7 +89,16 @@
             <h2 class="h5 mb-3" id="ticket-data-heading">Datos del ticket</h2>
             <dl class="row mb-0">
                 <dt class="col-sm-4">Empresa</dt>
-                <dd class="col-sm-8 text-break">@Model.Project.Company.Name</dd>
+                <dd class="col-sm-8 text-break">
+                    @if (isUser)
+                    {
+                        @Model.Project.Company.Name
+                    }
+                    else
+                    {
+                        <a asp-controller="Companies" asp-action="Details" asp-route-id="@Model.Project.CompanyId">@Model.Project.Company.Name</a>
+                    }
+                </dd>
                 <dt class="col-sm-4">Proyecto</dt>
                 <dd class="col-sm-8 text-break">
                     @if (isUser)
