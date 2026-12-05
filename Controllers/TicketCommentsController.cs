@@ -234,10 +234,11 @@ public class TicketCommentsController : Controller
 
         // CONTROL DE PERMISOS PARA CREAR COMENTARIOS INTERNOS
 
-        // Los comentarios internos solo pueden crearlos técnicos y administradores.
+        // Los comentarios internos pueden crearlos técnicos, administradores y Team Leaders.
         if (comment.IsInternal &&
             !User.IsInRole(RoleNames.Technician) &&
-            !User.IsInRole(RoleNames.Admin))
+            !User.IsInRole(RoleNames.Admin) &&
+            !User.IsInRole(RoleNames.TeamLeader))
         {
             ModelState.AddModelError(
                 nameof(TicketComment.IsInternal),

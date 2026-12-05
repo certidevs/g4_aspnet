@@ -27,7 +27,7 @@
             <textarea asp-for="Message" class="form-control" rows="6"></textarea>
             <span asp-validation-for="Message" class="text-danger"></span>
         </div>
-        @if (User.IsInRole(RoleNames.Admin) || User.IsInRole(RoleNames.Technician))
+        @if (User.IsInRole(RoleNames.Admin) || User.IsInRole(RoleNames.Technician) || User.IsInRole(RoleNames.TeamLeader))
         {
             <div class="form-check mt-3">
                 <input asp-for="IsInternal" class="form-check-input" />
