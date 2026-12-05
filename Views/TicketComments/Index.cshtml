@@ -77,7 +77,7 @@
                                     <a class="table-row-action" asp-action="Details" asp-route-id="@comment.Id" title="Ver" aria-label="Ver comentario">
                                         <i class="bi bi-eye" aria-hidden="true"></i>
                                     </a>
-                                    @if (!User.IsInRole(RoleNames.TeamLeader))
+                                    @if (User.IsInRole(RoleNames.Admin))
                                     {
                                         <a class="table-row-action" asp-action="Edit" asp-route-id="@comment.Id" title="Editar" aria-label="Editar comentario">
                                             <i class="bi bi-pencil" aria-hidden="true"></i>
