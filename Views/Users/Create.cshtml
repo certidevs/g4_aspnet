@@ -3,31 +3,45 @@
     ViewData["Title"] = "Nuevo usuario";
 }
 
-<div class="d-flex justify-content-between align-items-center mb-3">
-    <h1 class="h2 mb-0">Nuevo usuario</h1>
-    <a class="btn btn-outline-secondary" asp-action="Index">Cancelar</a>
-</div>
+@section Styles {
+    <link rel="stylesheet" href="~/css/editor-form.css" asp-append-version="true" />
+}
 
-<form method="post" enctype="multipart/form-data" class="card">
-    <div class="card-body p-4">
-        <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
-        <div class="row g-3">
-            <div class="col-md-6">
+<form asp-action="Create" method="post" enctype="multipart/form-data" class="zs-card editor-form p-4" style="min-width: 44rem" aria-labelledby="user-create-heading">
+    <header class="mb-4">
+        <h1 class="mb-0" id="user-create-heading" style="font-size: 3rem">Nuevo usuario</h1>
+    </header>
+
+    <div asp-validation-summary="ModelOnly" class="editor-form-errors text-danger" role="alert"></div>
+
+    <div class="d-flex gap-4">
+        <section class="editor-form-panel col d-grid align-content-start gap-3 p-4" aria-labelledby="user-create-profile-heading">
+            <h2 class="h5 mb-0" id="user-create-profile-heading">Datos del usuario</h2>
+            <div>
                 <label asp-for="Username" class="form-label"></label>
                 <input asp-for="Username" class="form-control" />
                 <span asp-validation-for="Username" class="text-danger"></span>
             </div>
-            <div class="col-md-6">
+            <div>
                 <label asp-for="DisplayName" class="form-label"></label>
                 <input asp-for="DisplayName" class="form-control" />
                 <span asp-validation-for="DisplayName" class="text-danger"></span>
             </div>
-            <div class="col-md-6">
+            <div>
                 <label asp-for="Email" class="form-label"></label>
                 <input asp-for="Email" class="form-control" />
                 <span asp-validation-for="Email" class="text-danger"></span>
             </div>
-            <div class="col-md-3">
+            <div>
+                <label asp-for="Avatar" class="form-label"></label>
+                <input asp-for="Avatar" class="form-control" accept="image/jpeg,image/png,image/gif,image/webp" />
+                <span asp-validation-for="Avatar" class="text-danger"></span>
+            </div>
+        </section>
+
+        <section class="editor-form-panel col-4 d-grid align-content-start gap-3 p-4" aria-labelledby="user-create-access-heading">
+            <h2 class="h5 mb-0" id="user-create-access-heading">Acceso y permisos</h2>
+            <div>
                 <label asp-for="Role" class="form-label"></label>
                 <select asp-for="Role" class="form-select">
                     <option value="@RoleNames.User">@RoleNames.User</option>
@@ -36,31 +50,29 @@
                     <option value="@RoleNames.Technician">@RoleNames.Technician</option>
                 </select>
             </div>
-            
-            <div class="col-md-3 d-flex align-items-end">
-                <div class="form-check mb-2">
-                    <input asp-for="IsActive" class="form-check-input" />
-                    <label asp-for="IsActive" class="form-check-label"></label>
-                </div>
-            </div>
-            <div class="col-md-6">
+            <div>
                 <label asp-for="Password" class="form-label"></label>
                 <input asp-for="Password" class="form-control" />
                 <span asp-validation-for="Password" class="text-danger"></span>
             </div>
-            <div class="col-md-6">
+            <div>
                 <label asp-for="ConfirmPassword" class="form-label"></label>
                 <input asp-for="ConfirmPassword" class="form-control" />
                 <span asp-validation-for="ConfirmPassword" class="text-danger"></span>
             </div>
-            <div class="col-12">
-                <label asp-for="Avatar" class="form-label"></label>
-                <input asp-for="Avatar" class="form-control" accept="image/jpeg,image/png,image/gif,image/webp" />
-                <span asp-validation-for="Avatar" class="text-danger"></span>
+            <div class="form-check">
+                <input asp-for="IsActive" class="form-check-input" />
+                <label asp-for="IsActive" class="form-check-label"></label>
             </div>
-        </div>
+        </section>
     </div>
-    <div class="card-footer bg-transparent text-end"><button class="btn btn-primary" type="submit">Crear usuario</button></div>
+
+    <footer class="editor-form-actions d-flex justify-content-end gap-2">
+        <a class="btn btn-outline-primary" asp-action="Index">Cancelar</a>
+        <button class="btn btn-primary" type="submit">
+            <i class="bi bi-check-lg me-1" aria-hidden="true"></i>Crear usuario
+        </button>
+    </footer>
 </form>
 
 @section Scripts {

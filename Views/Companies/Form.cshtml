@@ -2,56 +2,68 @@
 @{
     // Un solo formulario para crear y para editar: si el Id es 0 la empresa es nueva
     var isNew = Model.Id == 0;
-    ViewData["Title"] = isNew ? "Nueva empresa" : "Editar empresa";
+    var title = isNew ? "Nueva empresa" : "Editar empresa";
+    ViewData["Title"] = title;
 }
 
-<div class="d-flex justify-content-between align-items-center mb-3">
-    <h1 class="h2 mb-0">@ViewData["Title"]</h1>
-    <a class="btn btn-outline-secondary" asp-action="Index">Cancelar</a>
-</div>
+@section Styles {
+    <link rel="stylesheet" href="~/css/editor-form.css" asp-append-version="true" />
+}
 
 @* asp-action="Save": el formulario se envía por POST a CompaniesController.Save (sirve para crear y para editar).
    El token antifalsificación se añade solo al ser un form de Razor con method="post". *@
-<form asp-action="Save" method="post" class="card">
-    <div class="card-body p-4">
-        @* Errores generales; los de cada campo salen debajo de su input con asp-validation-for *@
-        <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+<form asp-action="Save" method="post" class="zs-card editor-form" aria-labelledby="company-form-heading">
+    <header class="mb-4">
+        <h1 class="mb-0" id="company-form-heading">@title</h1>
+    </header>
 
-        @* El Id viaja oculto: 0 al crear, el de la empresa al editar. Save lo usa para saber qué hacer *@
-        <input type="hidden" asp-for="Id" />
+    <div asp-validation-summary="ModelOnly" class="editor-form-errors text-danger" role="alert"></div>
+    <input type="hidden" asp-for="Id" />
 
-        <div class="row g-3">
-            <div class="col-md-8">
+    <div class="editor-form-grid">
+        <section class="editor-form-panel editor-form-content" aria-labelledby="company-description-heading">
+            <h2 class="h5 mb-3" id="company-description-heading">Descripción</h2>
+            <div class="mb-3">
                 <label asp-for="Name" class="form-label">Nombre</label>
                 <input asp-for="Name" class="form-control" />
                 <span asp-validation-for="Name" class="text-danger"></span>
             </div>
-            <div class="col-md-4">
+            <div>
+                <label asp-for="Description" class="form-label">Descripción</label>
+                <textarea asp-for="Description" class="form-control" rows="6"></textarea>
+                <span asp-validation-for="Description" class="text-danger"></span>
+            </div>
+        </section>
+
+        <section class="editor-form-panel d-grid gap-3" aria-labelledby="company-settings-heading">
+            <h2 class="h5 mb-0" id="company-settings-heading">Datos de la empresa</h2>
+            <div>
                 <label asp-for="TaxId" class="form-label">CIF</label>
                 <input asp-for="TaxId" class="form-control" />
                 <span asp-validation-for="TaxId" class="text-danger"></span>
             </div>
-            <div class="col-md-6">
+            <div>
                 <label asp-for="Email" class="form-label">Email</label>
                 <input asp-for="Email" class="form-control" />
                 <span asp-validation-for="Email" class="text-danger"></span>
             </div>
-            <div class="col-md-6">
+            <div>
                 <label asp-for="Phone" class="form-label">Teléfono</label>
                 <input asp-for="Phone" class="form-control" />
                 <span asp-validation-for="Phone" class="text-danger"></span>
             </div>
-            <div class="col-12">
-                @* Una casilla (bool) se pinta con form-check *@
-                <div class="form-check">
-                    <input asp-for="IsActive" class="form-check-input" />
-                    <label asp-for="IsActive" class="form-check-label">Activa</label>
-                </div>
+            <div class="form-check">
+                <input asp-for="IsActive" class="form-check-input" />
+                <label asp-for="IsActive" class="form-check-label">Activa</label>
             </div>
-        </div>
-    </div>
-    <div class="card-footer bg-transparent text-end">
-        <button class="btn btn-primary" type="submit">@(isNew ? "Crear empresa" : "Guardar cambios")</button>
+        </section>
+
+        <footer class="editor-form-actions d-flex flex-wrap justify-content-end gap-2">
+            <a class="btn btn-outline-primary" asp-action="Index">Cancelar</a>
+            <button class="btn btn-primary" type="submit">
+                <i class="bi bi-check-lg me-1" aria-hidden="true"></i>@(isNew ? "Crear empresa" : "Guardar cambios")
+            </button>
+        </footer>
     </div>
 </form>
 

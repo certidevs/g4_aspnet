@@ -333,17 +333,19 @@ public class TicketsController : Controller
 
             if (existing.CategoryId != ticket.CategoryId)
             {
+                await context.Entry(existing).Reference(t => t.Category).LoadAsync();
+                var oldCategoryName = existing.Category?.Name ?? existing.CategoryId.ToString();
                 var newCategoryName = await context.Categories
                     .Where(c => c.Id == ticket.CategoryId)
                     .Select(c => c.Name)
                     .FirstOrDefaultAsync() ?? ticket.CategoryId.ToString();
-                var oldCategoryName = existing.Category?.Name ?? existing.CategoryId.ToString();
                 changeMessages.Add($"{editorRole} cambió la categoría de {oldCategoryName} a {newCategoryName}.");
                 existing.CategoryId = ticket.CategoryId;
             }
 
             if (canAssign && existing.AssignedToId != ticket.AssignedToId)
             {
+                await context.Entry(existing).Reference(t => t.AssignedTo).LoadAsync();
                 var oldTechnician = existing.AssignedTo?.DisplayName
                     ?? existing.AssignedTo?.UserName
                     ?? "Sin asignar";
