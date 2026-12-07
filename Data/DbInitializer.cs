@@ -29,7 +29,7 @@ public static class DbInitializer
                 new Company { Name = "TechCorp Solutions", TaxId = "A12345678", Email = "soporte@techcorp.example", Phone = "910000001" },
                 new Company { Name = "Innovación Digital S.L.", TaxId = "B98765432", Email = "contacto@innovaciondigital.example", Phone = "910000002" },
                 new Company { Name = "Fundación Horizonte", TaxId = "G11223344", Email = "info@fundacionhorizonte.example", Phone = "910000003" },
-                new Company { Name = "Sin empresa", TaxId = "Z0000000", Email = "lorem@ipsum.example", Phone = "000000000" }
+                new Company { Name = "Sin empresa", TaxId = "Z0000000", Email = "lorem@ipsum.example", Phone = "000000000", IsActive = false }
             );
             await context.SaveChangesAsync();
         }

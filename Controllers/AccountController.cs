@@ -3,6 +3,8 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using G4AspNet.Models;
 using G4AspNet.ViewModels.Account;
+using Microsoft.EntityFrameworkCore;
+using G4AspNet.Data;
 
 namespace G4AspNet.Controllers;
 
@@ -11,13 +13,16 @@ public sealed class AccountController : Controller
 {
     private readonly UserManager<ApplicationUser> userManager;
     private readonly SignInManager<ApplicationUser> signInManager;
+    private readonly ApplicationDbContext context;
 
     public AccountController(
         UserManager<ApplicationUser> userManager,
-        SignInManager<ApplicationUser> signInManager)
+        SignInManager<ApplicationUser> signInManager,
+        ApplicationDbContext context)
     {
         this.userManager = userManager;
         this.signInManager = signInManager;
+        this.context = context;
     }
 
     [HttpGet]
@@ -80,6 +85,11 @@ public sealed class AccountController : Controller
             return View(model);
         }
 
+        var defaultCompanyId = await context.Companies
+    .Where(c => c.Name == "Sin empresa")
+    .Select(c => (int?)c.Id)
+    .FirstOrDefaultAsync();
+
         var user = new ApplicationUser
         {
             UserName = model.Username.Trim(),
@@ -88,7 +98,8 @@ public sealed class AccountController : Controller
                 ? model.Username.Trim()
                 : model.DisplayName.Trim(),
             IsActive = true,
-            EmailConfirmed = true
+            EmailConfirmed = true,
+            CompanyId = defaultCompanyId
         };
 
         var result = await userManager.CreateAsync(user, model.Password);
@@ -108,7 +119,6 @@ public sealed class AccountController : Controller
 
         await signInManager.SignInAsync(user, isPersistent: false);
         TempData["Message"] = "Tu cuenta se ha creado correctamente.";
-        TempData["isNewUser"] = true;
         return RedirectToAction("Index", "Home");
     }
 
