@@ -1,57 +1,66 @@
 @model Project
 @{
-    ViewData["Title"] = "Formulario de proyecto";
+    var title = Model.Id == 0 ? "Nuevo proyecto" : "Editar proyecto";
+    ViewData["Title"] = title;
 }
 
-<div class="d-flex justify-content-between align-items-center mb-3">
-    <h1 class="h2 mb-0">Formulario de proyecto</h1>
-    <a class="btn btn-outline-secondary" asp-action="Index">Cancelar</a>
-</div>
+@section Styles {
+    <link rel="stylesheet" href="~/css/editor-form.css" asp-append-version="true" />
+}
 
-@* Modelo a copiar: Views/Companies/Form.cshtml (ejemplo completo). Al terminar, borra el aviso amarillo de arriba. *@
-<form asp-action="Save" method="post" class="card">
-    <div class="card-body p-4">
-        <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+<form asp-action="Save" method="post" class="zs-card editor-form" aria-labelledby="project-form-heading">
+    <header class="mb-4">
+        <h1 class="mb-0" id="project-form-heading">@title</h1>
+    </header>
 
-        <input type="hidden" asp-for="Id" />
+    <div asp-validation-summary="ModelOnly" class="editor-form-errors text-danger" role="alert"></div>
+    <input type="hidden" asp-for="Id" />
 
-        <div class="row g-3">
-            <div class="col-md-8">
+    <div class="d-flex gap-4">
+        <section class="editor-form-panel col d-flex flex-column justify-content-center" aria-labelledby="project-description-heading">
+            <h2 class="h5 mb-3" id="project-description-heading">Descripción</h2>
+            <div class="mb-3">
                 <label asp-for="Name" class="form-label">Nombre</label>
                 <input asp-for="Name" class="form-control" />
                 <span asp-validation-for="Name" class="text-danger"></span>
             </div>
-            <div class="col-md-4">
+            <div>
+                <label asp-for="Description" class="form-label">Descripción</label>
+                <textarea asp-for="Description" class="form-control" rows="6"></textarea>
+                <span asp-validation-for="Description" class="text-danger"></span>
+            </div>
+        </section>
+
+        <section class="editor-form-panel col-4 d-grid gap-3" aria-labelledby="project-settings-heading">
+            <h2 class="h5 mb-0" id="project-settings-heading">Gestión del proyecto</h2>
+            <div>
                 <label asp-for="CompanyId" class="form-label">Empresa</label>
                 <select asp-for="CompanyId" asp-items="(SelectList)ViewBag.Companies" class="form-select"></select>
                 <span asp-validation-for="CompanyId" class="text-danger"></span>
             </div>
-            <div class="col-12">
-                <label asp-for="Description" class="form-label">Descripción</label>
-                <textarea asp-for="Description" class="form-control" rows="3"></textarea>
-                <span asp-validation-for="Description" class="text-danger"></span>
-            </div>
-            <div class="col-md-6">
+            <div>
                 <label asp-for="SupportLevel" class="form-label">Nivel de soporte</label>
                 <select asp-for="SupportLevel" asp-items="Html.GetEnumSelectList<SupportLevel>()" class="form-select"></select>
                 <span asp-validation-for="SupportLevel" class="text-danger"></span>
             </div>
-            <div class="col-md-6">
+            <div>
                 <label asp-for="ResponseTimeHours" class="form-label">Tiempo de respuesta (horas)</label>
                 <input asp-for="ResponseTimeHours" class="form-control" />
                 <span asp-validation-for="ResponseTimeHours" class="text-danger"></span>
             </div>
-            <div class="col-12">
-                <div class="form-check">
-                    <input asp-for="IsActive" class="form-check-input" />
-                    <label asp-for="IsActive" class="form-check-label">Activo</label>
-                </div>
+            <div class="form-check">
+                <input asp-for="IsActive" class="form-check-input" />
+                <label asp-for="IsActive" class="form-check-label">Activo</label>
             </div>
-        </div>
+        </section>
     </div>
-    <div class="card-footer bg-transparent text-end">
-        <button class="btn btn-primary" type="submit">@(Model.Id == 0 ? "Crear proyecto" : "Guardar cambios")</button>
-    </div>
+
+    <footer class="editor-form-actions d-flex justify-content-end gap-2">
+        <a class="btn btn-outline-primary" asp-action="Index">Cancelar</a>
+        <button class="btn btn-primary" type="submit">
+            <i class="bi bi-check-lg me-1" aria-hidden="true"></i>@(Model.Id == 0 ? "Crear proyecto" : "Guardar cambios")
+        </button>
+    </footer>
 </form>
 
 @section Scripts {

@@ -17,6 +17,9 @@ public sealed class EditUserViewModel
     [EmailAddress]
     public string Email { get; set; } = string.Empty;
 
+    [Display(Name = "Empresa")]
+    public int? CompanyId { get; set; }
+
     [Display(Name = "Nueva contraseña (opcional)")]
     [StringLength(100, MinimumLength = 8)]
     [DataType(DataType.Password)]

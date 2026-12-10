@@ -15,6 +15,9 @@
     var description = "Consulta el estado de tus tickets.";
     var ticketsLabel = "Ver mis tickets";
 
+    var isNewUser = (bool)(ViewData["IsNewUser"] ?? false);
+    var onboardingRequested = (bool)(ViewData["OnboardingRequested"] ?? false);
+
     if (isAdmin)
     {
         heading = "Administración del centro de ayuda";
@@ -33,11 +36,20 @@
         description = "Revisa las incidencias y consulta los proyectos desde el panel de soporte.";
         ticketsLabel = "Ver tickets";
     }
+    else if (isNewUser)
+    {
+        heading = "Bienvenid@ a Zolve Solutions!";
+        description = onboardingRequested
+        ? "Hemos recibido tu solicitud. Un administrador te asignará empresa y proyecto en breve."
+        : "Ponte en contacto con un administrador para empezar a crear tickets";
+    }
     else if (isClient)
     {
         heading = "¿En qué podemos ayudarte hoy?";
         description = "Abre un ticket, sigue su estado y habla con el equipo técnico.";
     }
+    
+    
 }
 
 <div class="zs-home">
@@ -50,21 +62,40 @@
                 <h1 class="zs-title">@heading</h1>
                 <p class="zs-lead">@description</p>
                 <div class="d-flex flex-wrap gap-2">
-                    @if (canCreateTicket)
+                    @if (canCreateTicket && !isNewUser)
                     {
                         <a class="btn btn-primary btn-lg" asp-controller="Tickets" asp-action="Create">
                             <i class="fa-solid fa-ticket me-2"></i>Abrir un ticket
                         </a>
                     }
-                    <a class="btn @(canCreateTicket ? "btn-outline-primary" : "btn-primary") btn-lg" asp-controller="Tickets" asp-action="Index">
-                        <i class="fa-solid fa-list-check me-2"></i>@ticketsLabel
-                    </a>
+                    @if (isNewUser && !onboardingRequested)
+                    {
+                        <form asp-controller="Tickets" asp-action="RequestOnboarding" method="post">
+                            <button type="submit" class="btn btn-primary btn-lg">
+                                <i class="fa-solid fa-headset me-2"></i>Empezar
+                            </button>
+                        </form>
+                    }
+                    else if (isNewUser && onboardingRequested)
+                    {
+                        <button type="button" class="btn btn-outline-secondary btn-lg" disabled>
+                            <i class="fa-solid fa-hourglass-half me-2"></i>Solicitud enviada
+                        </button>
+                    }
+                    @if (!isNewUser)
+                    {
+                        <a class="btn @(canCreateTicket ? "btn-outline-primary" : "btn-primary") btn-lg"
+                           asp-controller="Tickets" asp-action="Index">
+                            <i class="fa-solid fa-list-check me-2"></i>@ticketsLabel
+                        </a>
+                    }
                 </div>
             </section>
         </div>
         <div class="col-lg-4">
             <section class="zs-card zs-art h-100">
-                <img class="img-fluid" src="~/images/hero-soporte.svg" alt="Auricular de soporte con un ticket resuelto y burbujas de chat" />
+                <img class="img-fluid" src="~/images/hero-soporte.svg"
+                     alt="Auricular de soporte con un ticket resuelto y burbujas de chat" />
             </section>
         </div>
     </div>

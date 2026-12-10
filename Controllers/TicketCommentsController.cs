@@ -1,9 +1,9 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
-using System.Security.Claims; // lo necesita el bloque comentado de abajo (ClaimTypes)
+using System.Security.Claims; 
 using G4AspNet.Data;
-using G4AspNet.Models; // lo necesita el bloque comentado de abajo (TicketComment)
+using G4AspNet.Models;
 using G4AspNet.Utilities;
 namespace G4AspNet.Controllers;
 
@@ -28,6 +28,11 @@ public class TicketCommentsController : Controller
         if (!PuedeVerComentariosInternos())
         {
             consulta = consulta.Where(c => !c.IsInternal);
+        }
+        
+        if (!User.IsInRole(RoleNames.Admin))
+        {
+            consulta = consulta.Where(c => !c.Ticket.AdminOnly);
         }
 
         if (!User.IsInRole(RoleNames.Admin) && !User.IsInRole(RoleNames.TeamLeader))
@@ -182,7 +187,7 @@ public class TicketCommentsController : Controller
         return View("Form", comment);
     } */
 
-    [Authorize(Roles = RoleNames.Admin + "," + RoleNames.User + "," + RoleNames.Technician)]
+    [Authorize(Roles = RoleNames.Admin + "," + RoleNames.Technician)]
     public async Task<IActionResult> Edit(int id)
     {
         // Buscamos el comentario que se quiere editar.
@@ -208,8 +213,7 @@ public class TicketCommentsController : Controller
     public async Task<IActionResult> Save(TicketComment comment)
     {
         var isNew = comment.Id == 0;
-        if (!isNew && !User.IsInRole(RoleNames.Admin) &&
-            !User.IsInRole(RoleNames.User) && !User.IsInRole(RoleNames.Technician))
+        if (!isNew && !User.IsInRole(RoleNames.Admin) && !User.IsInRole(RoleNames.Technician))
         {
             return Forbid();
         }
@@ -230,10 +234,11 @@ public class TicketCommentsController : Controller
 
         // CONTROL DE PERMISOS PARA CREAR COMENTARIOS INTERNOS
 
-        // Los comentarios internos solo pueden crearlos técnicos y administradores.
+        // Los comentarios internos pueden crearlos técnicos, administradores y Team Leaders.
         if (comment.IsInternal &&
             !User.IsInRole(RoleNames.Technician) &&
-            !User.IsInRole(RoleNames.Admin))
+            !User.IsInRole(RoleNames.Admin) &&
+            !User.IsInRole(RoleNames.TeamLeader))
         {
             ModelState.AddModelError(
                 nameof(TicketComment.IsInternal),
@@ -298,9 +303,8 @@ public class TicketCommentsController : Controller
     }
 
     // POST: /TicketComments/Delete/1
-    // POST: /TicketComments/Delete/1
     [HttpPost]
-    [Authorize(Roles = RoleNames.Admin + "," + RoleNames.User + "," + RoleNames.Technician)]
+    [Authorize(Roles = RoleNames.Admin)]
     public async Task<IActionResult> Delete(int id)
     {
         // Buscamos el comentario que se quiere eliminar.
@@ -309,12 +313,6 @@ public class TicketCommentsController : Controller
         if (comment == null)
         {
             return NotFound();
-        }
-
-        // Solo el autor o un administrador pueden eliminarlo.
-        if (!CanManageComment(comment))
-        {
-            return Forbid();
         }
 
         context.TicketComments.Remove(comment);

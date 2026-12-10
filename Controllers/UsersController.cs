@@ -5,7 +5,7 @@ using G4AspNet.Models;
 using G4AspNet.Services;
 using G4AspNet.Utilities;
 using G4AspNet.ViewModels.Users;
-
+using Microsoft.AspNetCore.Mvc.Rendering;
 namespace G4AspNet.Controllers;
 
 [Authorize(Roles = RoleNames.Admin)]
@@ -74,6 +74,8 @@ public sealed class UsersController : Controller
             return NotFound();
         }
 
+        await LoadCompaniesAsync(model.CompanyId);
+
         return View(model);
     }
 
@@ -87,6 +89,7 @@ public sealed class UsersController : Controller
 
         if (!ModelState.IsValid)
         {
+            await LoadCompaniesAsync(model.CompanyId);
             return View(model);
         }
 
@@ -94,6 +97,7 @@ public sealed class UsersController : Controller
         if (!result.Succeeded)
         {
             AddIdentityErrors(result);
+            await LoadCompaniesAsync(model.CompanyId);
             return View(model);
         }
 
@@ -133,5 +137,11 @@ public sealed class UsersController : Controller
         {
             ModelState.AddModelError(string.Empty, error.Description);
         }
+    }
+
+    private async Task LoadCompaniesAsync(int? selectedId)
+    {
+        var companies = await userService.GetCompaniesAsync();
+        ViewBag.Companies = new SelectList(companies, "Id", "Name", selectedId);
     }
 }

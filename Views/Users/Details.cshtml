@@ -6,33 +6,58 @@
     var initial = string.IsNullOrWhiteSpace(name) ? "U" : name[..1].ToUpperInvariant();
 }
 
-<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
-    <h1 class="h2 mb-0">Detalle de usuario</h1>
-    <div class="d-flex gap-2">
-        <a class="btn btn-outline-danger" asp-action="Delete" asp-route-id="@Model.User.Id">Eliminar</a>
-        <a class="btn btn-primary" asp-action="Edit" asp-route-id="@Model.User.Id">Editar</a>
-    </div>
-</div>
+@section Styles {
+    <link rel="stylesheet" href="~/css/tables.css" asp-append-version="true" />
+}
 
-<div class="card">
-    <div class="card-body p-4">
-        <div class="d-flex align-items-center gap-3 mb-4">
+<section class="table-panel p-3" style="min-width: 44rem" aria-labelledby="user-detail-heading">
+    <header class="table-panel-header flex-nowrap">
+        <div>
+            <a class="d-inline-flex align-items-center gap-2 small fw-semibold mb-2 link-offset-2 link-underline-opacity-0 link-underline-opacity-100-hover" asp-action="Index">
+                <i class="bi bi-arrow-left" aria-hidden="true"></i>Usuarios
+            </a>
+            <h1 class="table-panel-title" id="user-detail-heading" style="font-size: 3rem">Detalle de usuario</h1>
+        </div>
+        <div class="d-flex gap-2">
+            <a class="btn btn-primary" asp-action="Edit" asp-route-id="@Model.User.Id">
+                <i class="bi bi-pencil me-1" aria-hidden="true"></i>Editar
+            </a>
+            <a class="btn btn-outline-danger" asp-action="Delete" asp-route-id="@Model.User.Id">
+                <i class="bi bi-trash me-1" aria-hidden="true"></i>Eliminar
+            </a>
+        </div>
+    </header>
+
+    <div class="d-grid gap-2">
+        <section class="d-flex align-items-center gap-3 bg-light border rounded-3 p-4" aria-labelledby="profile-details-name">
             @if (ImageStorage.GetUrl(Model.User.AvatarFileName) is string avatarUrl)
             {
-                <img class="avatar" src="@avatarUrl" alt="Avatar de @name" />
+                <img class="avatar flex-shrink-0" src="@avatarUrl" alt="" />
             }
             else
             {
-                <span class="avatar avatar-placeholder">@initial</span>
+                <span class="avatar avatar-placeholder flex-shrink-0" aria-hidden="true">@initial</span>
             }
-            <div><h2 class="h4 mb-0">@name</h2><span class="text-secondary">@Model.User.UserName</span></div>
+            <div class="text-break">
+                <h2 class="h4 mb-1" id="profile-details-name">@name</h2>
+                <p class="mb-0">@Model.User.Email</p>
+            </div>
+        </section>
+
+        <div class="bg-light border rounded-3 p-4">
+            <dl class="row g-2 align-items-center mb-0">
+                <dt class="col-4">Usuario</dt>
+                <dd class="col-8 mb-0 text-break">@Model.User.UserName</dd>
+                @if (ViewData["Role"] is string role)
+                {
+                    <dt class="col-4">Rol</dt>
+                    <dd class="col-8 mb-0"><span class="table-label">@role</span></dd>
+                }
+                <dt class="col-4">Cuenta creada</dt>
+                <dd class="col-8 mb-0">@Model.User.CreatedAt.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</dd>
+                <dt class="col-4">Estado</dt>
+                <dd class="col-8 mb-0"><span class="table-label @(Model.User.IsActive ? "table-label-sage" : "")">@(Model.User.IsActive ? "Activa" : "Inactiva")</span></dd>
+            </dl>
         </div>
-        <dl class="row mb-0">
-            <dt class="col-sm-3">Email</dt><dd class="col-sm-9">@Model.User.Email</dd>
-            <dt class="col-sm-3">Rol</dt><dd class="col-sm-9">@ViewBag.Role</dd>
-            <dt class="col-sm-3">Estado</dt><dd class="col-sm-9">@(Model.User.IsActive ? "Activa" : "Inactiva")</dd>
-            <dt class="col-sm-3">Creada</dt><dd class="col-sm-9">@Model.User.CreatedAt.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</dd>
-        </dl>
     </div>
-    <div class="card-footer bg-transparent"><a class="btn btn-outline-secondary" asp-action="Index">Volver a usuarios</a></div>
-</div>
+</section>

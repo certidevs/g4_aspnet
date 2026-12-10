@@ -165,7 +165,8 @@ public sealed class UserService
             DisplayName = user.DisplayName ?? user.UserName ?? string.Empty,
             Email = user.Email ?? string.Empty,
             IsActive = user.IsActive,
-            Role = await GetRoleAsync(user)
+            Role = await GetRoleAsync(user),
+            CompanyId = user.CompanyId
         };
     }
 
@@ -188,9 +189,15 @@ public sealed class UserService
             return Failure("El usuario no existe.");
         }
 
+        if (model.CompanyId != null && !await context.Companies.AnyAsync(c => c.Id == model.CompanyId))
+        {
+            return Failure("La empresa seleccionada no existe.");
+        }
+
         user.DisplayName = model.DisplayName.Trim();
         user.Email = model.Email.Trim();
         user.IsActive = model.IsActive;
+        user.CompanyId = model.Role == RoleNames.User ? model.CompanyId : null;
 
         var updateResult = await userManager.UpdateAsync(user);
         if (!updateResult.Succeeded)
@@ -299,14 +306,46 @@ public sealed class UserService
             }
         }
 
-        var avatarFileName = user.AvatarFileName;
-        var result = await userManager.DeleteAsync(user);
-        if (result.Succeeded)
+        // Solicitudes de alta del propio usuario (tickets AdminOnly que él creó): se pueden descartar
+        var onboardingTickets = await context.Tickets
+            .Where(t => t.CreatedById == id && t.AdminOnly)
+            .ToListAsync();
+        var onboardingIds = onboardingTickets.Select(t => t.Id).ToList();
+
+        // Cualquier otro ticket o comentario sigue siendo historial y bloquea el borrado
+        var hasOtherHistory =
+            await context.Tickets.AnyAsync(t => t.AssignedToId == id || (t.CreatedById == id && !t.AdminOnly)) ||
+            await context.TicketComments.AnyAsync(c => c.AuthorId == id && !onboardingIds.Contains(c.TicketId));
+
+
+
+        if (hasOtherHistory)
         {
-            images.Delete(avatarFileName);
+            return Failure("No se puede eliminar un usuario con tickets o comentarios asociados. Desactiva la cuenta en su lugar.");
         }
 
+        var avatarFileName = user.AvatarFileName;
+
+        await using var transaction = await context.Database.BeginTransactionAsync();
+
+        // Borrar su solicitud de alta arrastra sus comentarios (Cascade del ticket)
+        context.Tickets.RemoveRange(onboardingTickets);
+        await context.SaveChangesAsync();
+
+        var result = await userManager.DeleteAsync(user);
+        if (!result.Succeeded)
+        {
+            return result; // sin Commit: la transacción se deshace y la solicitud se conserva
+        }
+
+        await transaction.CommitAsync();
+        images.Delete(avatarFileName);
         return result;
+    }
+
+    public async Task<List<Company>> GetCompaniesAsync()
+    {
+        return await context.Companies.AsNoTracking().OrderBy(c => c.Name).ToListAsync();
     }
 
     private static IdentityResult Failure(string message) =>

@@ -39,6 +39,10 @@ public class TicketsController : Controller
             .ThenInclude(C => C.Company)
             .AsQueryable();
 
+        if (!User.IsInRole(RoleNames.Admin))
+        {
+            query = query.Where(t => !t.AdminOnly);
+        }
         // admin y team leader: todos; técnico: los que tiene asignados; cliente: los que ha creado
         if (User.IsInRole(RoleNames.Technician))
         {
@@ -329,17 +333,19 @@ public class TicketsController : Controller
 
             if (existing.CategoryId != ticket.CategoryId)
             {
+                await context.Entry(existing).Reference(t => t.Category).LoadAsync();
+                var oldCategoryName = existing.Category?.Name ?? existing.CategoryId.ToString();
                 var newCategoryName = await context.Categories
                     .Where(c => c.Id == ticket.CategoryId)
                     .Select(c => c.Name)
                     .FirstOrDefaultAsync() ?? ticket.CategoryId.ToString();
-                var oldCategoryName = existing.Category?.Name ?? existing.CategoryId.ToString();
                 changeMessages.Add($"{editorRole} cambió la categoría de {oldCategoryName} a {newCategoryName}.");
                 existing.CategoryId = ticket.CategoryId;
             }
 
             if (canAssign && existing.AssignedToId != ticket.AssignedToId)
             {
+                await context.Entry(existing).Reference(t => t.AssignedTo).LoadAsync();
                 var oldTechnician = existing.AssignedTo?.DisplayName
                     ?? existing.AssignedTo?.UserName
                     ?? "Sin asignar";
@@ -483,6 +489,59 @@ public class TicketsController : Controller
         return RedirectToAction(nameof(Index));
     }
 
+    [HttpPost]
+    [Authorize(Roles = RoleNames.User)]
+    public async Task<IActionResult> RequestOnboarding()
+    {
+        var userId = User.GetRequiredUserId();
+        var user = await context.Users.AsNoTracking().FirstOrDefaultAsync(u => u.Id == userId);
+
+        if (user == null)
+        {
+            return Forbid();
+        }
+
+        const string title = "Solicitud de alta: asignar empresa y proyecto";
+
+        // Evitamos duplicados si pulsa dos veces
+        var alreadyRequested = await context.Tickets
+    .AnyAsync(t => t.CreatedById == userId && t.AdminOnly && t.Status != TicketStatus.Closed);
+        if (alreadyRequested)
+        {
+            TempData["Message"] = "Ya has enviado tu solicitud. Un administrador la revisará pronto.";
+            return RedirectToAction("Index", "Home");
+        }
+
+        var project = await context.Projects.FirstOrDefaultAsync(p => p.Name == "Sin proyecto");
+        var category = await context.Categories.FirstOrDefaultAsync(c => c.Name == "Otros");
+        if (project == null || category == null)
+        {
+            TempData["Error"] = "No se pudo crear la solicitud. Avisa a un administrador.";
+            return RedirectToAction("Index", "Home");
+        }
+
+        var ticket = new Ticket
+        {
+            Title = title,
+            Description = $"Nuevo usuario: {user.DisplayName ?? user.UserName} " +
+                          $"(usuario: {user.UserName}, email: {user.Email})." +
+                          "Necesita que se le asigne una empresa y un proyecto.",
+            Priority = TicketPriority.Medium,
+            Status = TicketStatus.Open,
+            CreatedAt = DateTime.UtcNow,
+            ProjectId = project.Id,
+            CategoryId = category.Id,
+            CreatedById = userId,
+            AdminOnly = true
+        };
+
+        context.Tickets.Add(ticket);
+        await context.SaveChangesAsync();
+
+        TempData["Message"] = "Solicitud enviada. Un administrador te asignará empresa y proyecto.";
+        return RedirectToAction("Index", "Home");
+    }
+
     private static string GetStatusName(TicketStatus status)
     {
         return status switch
@@ -523,6 +582,6 @@ public class TicketsController : Controller
         ViewBag.Categories = new SelectList(categories, "Id", "Name");
 
         var technicians = await userManager.GetUsersInRoleAsync(RoleNames.Technician);
-        ViewBag.Technicians = new SelectList(technicians.OrderBy(user => user.UserName), "Id", "UserName");
+        ViewBag.Technicians = new SelectList(technicians.OrderBy(user => user.DisplayName), "Id", "DisplayName");
     }
 }

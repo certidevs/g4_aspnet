@@ -1,101 +1,112 @@
 @model Ticket
 @{
-    ViewData["Title"] = "Formulario de ticket";
+    var title = Model.Id == 0 ? "Nuevo ticket" : "Editar ticket";
+    ViewData["Title"] = title;
     var isCustomerCreating = Model.Id == 0 && !User.IsInRole(RoleNames.Admin);
     var projects = (SelectList)ViewBag.Projects;
     var isTechnician = User.IsInRole(RoleNames.Technician);
 }
 
-<div class="d-flex justify-content-between align-items-center mb-3">
-    <h1 class="h2 mb-0">Formulario de ticket</h1>
-    <a class="btn btn-outline-secondary" asp-action="Index">Cancelar</a>
-</div>
+@section Styles {
+    <link rel="stylesheet" href="~/css/editor-form.css" asp-append-version="true" />
+}
 
+<form asp-action="Save" method="post" class="zs-card editor-form p-4" style="min-width: 44rem" aria-labelledby="ticket-form-heading">
+    <header class="mb-4">
+        <h1 class="mb-0" id="ticket-form-heading" style="font-size: 3rem">@title</h1>
+    </header>
 
-@* Modelo a copiar: Views/Companies/Form.cshtml (ejemplo completo). Al terminar, borra el aviso amarillo de arriba. *@
-
-<form asp-action="Save" method="post" class="card">
-    <div class="card-body p-4">
-        <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+    <div>
+        <div asp-validation-summary="ModelOnly" class="editor-form-errors text-danger" role="alert"></div>
 
         @* Id oculto: 0 = ticket nuevo, otro valor = edición. Así Save sabe qué hacer *@
         <input type="hidden" asp-for="Id" />
 
-        <div class="row g-3">
-            <div class="col-12">
-                <label asp-for="Title" class="form-label">Título</label>
-                <input asp-for="Title" class="form-control" />
-                <span asp-validation-for="Title" class="text-danger"></span>
-            </div>
-            <div class="col-12">
-                <label asp-for="Description" class="form-label">Descripción</label>
-                <textarea asp-for="Description" class="form-control" rows="4"></textarea>
-                <span asp-validation-for="Description" class="text-danger"></span>
-            </div>
+        <div class="d-flex gap-4">
+            <section class="editor-form-panel col d-flex flex-column justify-content-center p-4" aria-labelledby="ticket-description-heading">
+                <h2 class="h5 mb-3" id="ticket-description-heading">Descripción</h2>
+                <div class="mb-3">
+                    <label asp-for="Title" class="form-label">Título</label>
+                    <input asp-for="Title" class="form-control" />
+                    <span asp-validation-for="Title" class="text-danger"></span>
+                </div>
+                <div>
+                    <label asp-for="Description" class="form-label">Descripción</label>
+                    <textarea asp-for="Description" class="form-control" rows="6"></textarea>
+                    <span asp-validation-for="Description" class="text-danger"></span>
+                </div>
+            </section>
 
-            @if (User.IsInRole(RoleNames.Admin) || isCustomerCreating)
-            {
-                <div class="col-md-6">
-                    <label asp-for="ProjectId" class="form-label">Proyecto</label>
-                    <select asp-for="ProjectId" asp-items="projects" class="form-select" required="@isCustomerCreating">
-                        @if (isCustomerCreating)
-                        {
-                            <option value="">@(projects.Any() ? "Selecciona un proyecto" : "Tu empresa no tiene proyectos disponibles")</option>
-                        }
-                    </select>
-                    <span asp-validation-for="ProjectId" class="text-danger"></span>
-                </div>
-            }
+            <section class="editor-form-panel col-4 d-grid gap-3 p-4" aria-labelledby="ticket-settings-heading">
+                <h2 class="h5 mb-0" id="ticket-settings-heading">Gestión del ticket</h2>
+                @if (User.IsInRole(RoleNames.Admin) || isCustomerCreating)
+                {
+                    <div>
+                        <label asp-for="ProjectId" class="form-label">Proyecto</label>
+                        <select asp-for="ProjectId" asp-items="projects" class="form-select" required="@isCustomerCreating">
+                            @if (isCustomerCreating)
+                            {
+                                <option value="">@(projects.Any() ? "Selecciona un proyecto" : "Tu empresa no tiene proyectos disponibles")</option>
+                            }
+                        </select>
+                        <span asp-validation-for="ProjectId" class="text-danger"></span>
+                    </div>
+                }
 
-            <div class="col-md-6">
-                <label asp-for="CategoryId" class="form-label">Categoría</label>
-                <select asp-for="CategoryId" asp-items="(SelectList)ViewBag.Categories" class="form-select"></select>
-                <span asp-validation-for="CategoryId" class="text-danger"></span>
-            </div>
-            @if (!isTechnician)
-            {
-                <div class="col-md-6">
-                    <label asp-for="Priority" class="form-label">Prioridad</label>
-                    <select asp-for="Priority" asp-items="Html.GetEnumSelectList<TicketPriority>()"
-                            class="form-select"></select>
-                    <span asp-validation-for="Priority" class="text-danger"></span>
+                <div>
+                    <label asp-for="CategoryId" class="form-label">Categoría</label>
+                    <select asp-for="CategoryId" asp-items="(SelectList)ViewBag.Categories" class="form-select"></select>
+                    <span asp-validation-for="CategoryId" class="text-danger"></span>
                 </div>
-            }
-            @if (User.IsInRole(RoleNames.Admin) || User.IsInRole(RoleNames.TeamLeader))
-            {
+                @if (!isTechnician)
+                {
+                    <div>
+                        <label asp-for="Priority" class="form-label">Prioridad</label>
+                        <select asp-for="Priority" asp-items="Html.GetEnumSelectList<TicketPriority>()"
+                                class="form-select"></select>
+                        <span asp-validation-for="Priority" class="text-danger"></span>
+                    </div>
+                }
+                @if (User.IsInRole(RoleNames.Admin) || User.IsInRole(RoleNames.TeamLeader))
+                {
 
-                <div class="col-md-6">
-                    <label asp-for="AssignedToId" class="form-label">Técnico asignado</label>
-                    <select asp-for="AssignedToId" asp-items="(SelectList)ViewBag.Technicians" class="form-select">
-                        <option value="">Sin asignar</option>
-                    </select>
-                    <span asp-validation-for="AssignedToId" class="text-danger"></span>
-                </div>
+                    <div>
+                        <label asp-for="AssignedToId" class="form-label">Técnico asignado</label>
+                        <select asp-for="AssignedToId" asp-items="(SelectList)ViewBag.Technicians" class="form-select">
+                            <option value="">Sin asignar</option>
+                        </select>
+                        <span asp-validation-for="AssignedToId" class="text-danger"></span>
+                    </div>
 
-            }
-            @* El estado solo se edita en tickets existentes: al crear siempre empieza en Open *@
-            @if (Model.Id != 0 && Model.Status == TicketStatus.Closed)
-            {
-                <div class="col-md-6">
-                    <label class="form-label" for="closedStatus">Estado</label>
-                    <input class="form-control" id="closedStatus" value="@Html.DisplayFor(ticket => ticket.Status)" readonly />
-                    <input type="hidden" asp-for="Status" />
-                </div>
-            }
-            else if (Model.Id != 0)
-            {
-                var statusOptions = Html.GetEnumSelectList<TicketStatus>()
-                    .Where(option => option.Value != ((int)TicketStatus.Closed).ToString());
-                <div class="col-md-6">
-                    <label asp-for="Status" class="form-label">Estado</label>
-                    <select asp-for="Status" asp-items="statusOptions" class="form-select"></select>
-                    <span asp-validation-for="Status" class="text-danger"></span>
-                </div>
-            }
+                }
+                @* El estado solo se edita en tickets existentes: al crear siempre empieza en Open *@
+                @if (Model.Id != 0 && Model.Status == TicketStatus.Closed)
+                {
+                    <div>
+                        <label class="form-label" for="closedStatus">Estado</label>
+                        <input class="form-control" id="closedStatus" value="@Html.DisplayFor(ticket => ticket.Status)" readonly />
+                        <input type="hidden" asp-for="Status" />
+                    </div>
+                }
+                else if (Model.Id != 0)
+                {
+                    var statusOptions = Html.GetEnumSelectList<TicketStatus>()
+                        .Where(option => option.Value != ((int)TicketStatus.Closed).ToString());
+                    <div>
+                        <label asp-for="Status" class="form-label">Estado</label>
+                        <select asp-for="Status" asp-items="statusOptions" class="form-select"></select>
+                        <span asp-validation-for="Status" class="text-danger"></span>
+                    </div>
+                }
+            </section>
         </div>
-    </div>
-    <div class="card-footer bg-transparent text-end">
-        <button class="btn btn-primary" type="submit">@(Model.Id == 0 ? "Crear ticket" : "Guardar cambios")</button>
+
+        <footer class="editor-form-actions d-flex justify-content-end gap-2">
+            <a class="btn btn-outline-primary" asp-action="Index">Cancelar</a>
+            <button class="btn btn-primary" type="submit">
+                <i class="bi bi-check-lg me-1" aria-hidden="true"></i>@(Model.Id == 0 ? "Crear ticket" : "Guardar cambios")
+            </button>
+        </footer>
     </div>
 </form>
 

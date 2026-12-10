@@ -220,3 +220,38 @@
   color: var(--g4-teal);
   text-align: center;
 }
+
+@media (min-width: 992px) {
+  .app-table-wide {
+    min-width: 0;
+  }
+
+  .app-table thead {
+    white-space: normal;
+  }
+
+  .app-table th,
+  .app-table td {
+    padding-inline: .5rem;
+  }
+
+  .app-table tbody th,
+  .app-table tbody td {
+    overflow-wrap: anywhere;
+  }
+
+  .app-table .table-label {
+    min-width: 0;
+    white-space: normal;
+    overflow-wrap: normal;
+  }
+
+  .tickets-admin-table .app-table-primary-column {
+    width: 26%;
+  }
+
+  .ticket-company-project,
+  .comment-author-column {
+    min-width: 8rem;
+  }
+}

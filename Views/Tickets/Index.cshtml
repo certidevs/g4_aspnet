@@ -109,19 +109,15 @@
     else
     {
         <div class="app-table-scroll" role="region" aria-labelledby="tickets-heading" tabindex="0">
-            <table class="app-table app-table-wide">
+            <table class="app-table app-table-wide @(isAdmin ? "tickets-admin-table" : null)">
                 <thead>
                     <tr>
-                        @if (showCompanyAndProject)
-                        {
-                            <th scope="col">ID</th>
-                        }
-                        else if (isAdmin)
-                        {
-                            <th scope="col"></th>
-                        }
                         <th class="app-table-primary-column" scope="col">Incidencia</th>
-                        @if (!showCompanyAndProject)
+                        @if (isAdmin)
+                        {
+                            <th class="ticket-company-project" scope="col">Empresa&nbsp;/ Proyecto</th>
+                        }
+                        else if (!showCompanyAndProject)
                         {
                             <th scope="col">Proyecto</th>
                         }
@@ -134,10 +130,8 @@
                         }
                         else if (isAdmin)
                         {
-                            <th scope="col">Empresa</th>
-                            <th scope="col">Creado por</th>
                             <th scope="col">Técnico</th>
-                            <th scope="col">Creado</th>
+                            <th scope="col">Fecha</th>
                         }
                         <th scope="col"><span class="@(showCompanyAndProject ? null : "visually-hidden")">Acciones</span></th>
                     </tr>
@@ -162,18 +156,25 @@
                             _ => ""
                         };
                         <tr class="@(highlightUnassigned ? "ticket-row-unassigned" : null)">
-                            @if (isAdmin || showCompanyAndProject)
-                            {
-                                <td>#@ticket.Id</td>
-                            }
                             <th scope="row">
                                 <a asp-action="Details" asp-route-id="@ticket.Id">@ticket.Title</a>
+                                @if (isAdmin || showCompanyAndProject)
+                                {
+                                    <small class="d-block fw-normal">#@ticket.Id</small>
+                                }
                                 @if (highlightUnassigned)
                                 {
                                     <span class="d-block small">Sin asignar</span>
                                 }
                             </th>
-                            @if (!showCompanyAndProject)
+                            @if (isAdmin)
+                            {
+                                <td>
+                                    <div>@ticket.Project.Company.Name</div>
+                                    <small>@ticket.Project.Name</small>
+                                </td>
+                            }
+                            else if (!showCompanyAndProject)
                             {
                                 <td>@ticket.Project.Name</td>
                             }
@@ -185,13 +186,11 @@
                             }
                             else if (isAdmin)
                             {
-                                <td>@ticket.Project.Company.Name</td>
-                                <td>@(ticket.CreatedBy.DisplayName ?? ticket.CreatedBy.UserName)</td>
                                 <td>@(ticket.AssignedTo?.DisplayName ?? ticket.AssignedTo?.UserName ?? "Sin asignar")</td>
                             }
                             @if (isAdmin || showCompanyAndProject)
                             {
-                                <td>@ticket.CreatedAt.ToLocalTime().ToString("dd/MM/yyyy")</td>
+                                <td class="text-nowrap">@ticket.CreatedAt.ToLocalTime().ToString("dd/MM/yyyy")</td>
                             }
                             <td>
                                 <div class="table-row-actions">

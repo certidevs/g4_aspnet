@@ -19,6 +19,10 @@ public sealed class HomeController(ApplicationDbContext context, UserManager<App
         var isTechnician = User.IsInRole(RoleNames.Technician);
 
         var tickets = context.Tickets.AsQueryable();
+        if (!isAdmin)
+        {
+            tickets = tickets.Where(t => !t.AdminOnly);
+        }
         if (isTechnician)
         {
             tickets = tickets.Where(t => t.AssignedToId == userId);
@@ -42,6 +46,24 @@ public sealed class HomeController(ApplicationDbContext context, UserManager<App
         {
             ViewData["Companies"] = await context.Companies.CountAsync();
         }
+
+        var isNewUser = false;
+        var onboardingRequested = false;
+
+        if (userId != null && User.IsInRole(RoleNames.User) && !isAdmin && !isTeamLeader && !isTechnician)
+        {
+            isNewUser = await context.Users
+                .AnyAsync(u => u.Id == userId && (u.Company == null || u.Company!.Name == "Sin empresa"));
+
+            if (isNewUser)
+            {
+                onboardingRequested = await context.Tickets
+                    .AnyAsync(t => t.CreatedById == userId && t.AdminOnly && t.Status != TicketStatus.Closed);
+            }
+        }
+
+        ViewData["IsNewUser"] = isNewUser;
+        ViewData["OnboardingRequested"] = onboardingRequested;
 
         return View();
     }
