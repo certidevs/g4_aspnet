@@ -49,12 +49,14 @@ h1, h2, h3, .h1, .h2, .h3 { letter-spacing: -.015em; }
 }
 
 .zs-brand-mark {
-  width: 40px;
+  /* Logo del equipo (Z + llave + S) en blanco sobre la barra oscura */
+  width: auto;
   height: 40px;
   flex-shrink: 0;
-  border-radius: 12px;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, .35);
+  filter: brightness(0) invert(1);
 }
+
+.sidebar .sidebar-brand img.zs-brand-mark { width: auto; max-width: none; height: 40px; }
 
 .zs-brand-text {
   display: flex;
@@ -441,7 +443,7 @@ h1, h2, h3, .h1, .h2, .h3 { letter-spacing: -.015em; }
   color: #dfe9ec;
 }
 
-.zs-auth-brand .zs-brand-mark { width: 44px; height: 44px; }
+.zs-auth-brand .zs-brand-mark { height: 44px; }
 .zs-auth-brand .zs-brand-name { font-size: 1.3rem; }
 
 .zs-auth-pitch { max-width: 30rem; }
@@ -502,12 +504,12 @@ h1, h2, h3, .h1, .h2, .h3 { letter-spacing: -.015em; }
 }
 
 .auth-logo {
-  width: 3.25rem;
-  height: 3.25rem;
+  width: auto;
+  height: 3.5rem;
   padding: 0;
-  border-radius: 14px;
+  border-radius: 0;
   background: none;
-  box-shadow: 0 4px 12px rgba(1, 22, 30, .2);
+  box-shadow: none;
 }
 
 .auth-card h1 { font-family: var(--g4-font-title); letter-spacing: -.02em; }
