@@ -38,15 +38,24 @@ else
     <div class="table-responsive border rounded mb-4">
         <table class="table align-middle mb-0">
             <thead>
-                <tr><th>Proyecto</th><th>Nivel de soporte</th><th>Tiempo de respuesta</th><th></th></tr>
+                <tr>
+                    <th>Proyecto</th>
+                    @*
+                    <th>Nivel de soporte</th>
+                    <th>Tiempo de respuesta</th>
+                    *@
+                    <th></th>
+                </tr>
             </thead>
             <tbody>
                 @foreach (var project in Model.Projects)
                 {
                     <tr>
                         <td class="fw-semibold">@project.Name</td>
+                        @*
                         <td>@Html.DisplayFor(modelItem => project.SupportLevel)</td>
                         <td>@project.ResponseTimeHours h</td>
+                        *@
                         <td class="text-end"><a class="btn btn-sm btn-outline-primary" asp-controller="Projects" asp-action="Details" asp-route-id="@project.Id">Ver</a></td>
                     </tr>
                 }

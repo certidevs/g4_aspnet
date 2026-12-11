@@ -12,7 +12,7 @@
     <div class="table-panel-header">
         <div>
             <h1 class="table-panel-title" id="projects-heading">Proyectos</h1>
-            <p class="text-secondary mt-1 mb-0">Proyectos de las empresas clientes, con su nivel de soporte.</p>
+            <p class="text-secondary mt-1 mb-0">Proyectos de las empresas clientes.</p>
         </div>
         @if (isAdmin)
         {
@@ -35,8 +35,10 @@
                     <tr>
                         <th class="app-table-primary-column" scope="col">Proyecto</th>
                         <th scope="col">Empresa</th>
+                        @*
                         <th scope="col">Nivel de soporte</th>
                         <th scope="col">Tiempo de respuesta</th>
+                        *@
                         <th scope="col">Estado</th>
                         <th scope="col"><span class="visually-hidden">Acciones</span></th>
                     </tr>
@@ -47,8 +49,10 @@
                         <tr>
                             <th scope="row">@project.Name</th>
                             <td>@project.Company.Name</td>
+                            @*
                             <td><span class="table-label">@Html.DisplayFor(modelItem => project.SupportLevel)</span></td>
                             <td>@project.ResponseTimeHours h</td>
+                            *@
                             <td><span class="table-label @(project.IsActive ? "table-label-sage" : "")">@(project.IsActive ? "Activo" : "Inactivo")</span></td>
                             <td>
                                 <div class="table-row-actions">
