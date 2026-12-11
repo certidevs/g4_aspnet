@@ -37,7 +37,7 @@
 
     @if (isAdmin)
     {
-        <div class="d-flex flex-wrap align-items-end gap-2 px-2 pb-3">
+        <div class="zs-filters d-flex flex-wrap align-items-end gap-2 px-2 pb-3">
             <div>
                 <label class="form-label small mb-1" for="f-status">Estado</label>
                 <select id="f-status" name="status" form="ticket-filter-form" class="form-select form-select-sm" onchange="this.form.submit()"
@@ -178,8 +178,8 @@
                             {
                                 <td>@ticket.Project.Name</td>
                             }
-                            <td><span class="table-label @priorityClass">@Html.DisplayFor(modelItem => ticket.Priority)</span></td>
-                            <td><span class="table-label @statusClass">@Html.DisplayFor(modelItem => ticket.Status)</span></td>
+                            <td><span class="table-label @priorityClass zs-prio-@(ticket.Priority.ToString().ToLowerInvariant())">@Html.DisplayFor(modelItem => ticket.Priority)</span></td>
+                            <td><span class="table-label @statusClass zs-status-@(ticket.Status.ToString().ToLowerInvariant())">@Html.DisplayFor(modelItem => ticket.Status)</span></td>
                             @if (showCompanyAndProject)
                             {
                                 <td>@ticket.Project.Company.Name / @ticket.Project.Name</td>

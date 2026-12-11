@@ -1,0 +1,545 @@
+/* ==========================================================================
+   uiux.css · Capa visual opcional para ZolveSolutions HelpDesk
+   Se carga DESPUÉS de site.css / tables.css / editor-form.css / auth.css y
+   solo sobrescribe estilos: no elimina ni renombra ninguna clase existente.
+   Si borráis el <link> a este archivo, la app vuelve a verse como antes.
+   ========================================================================== */
+
+:root {
+  /* Fondo neutro: las tarjetas blancas destacan sobre él */
+  --zs-page-bg: #f2f5f7;
+  --zs-surface: #ffffff;
+  --zs-line: #e1e7eb;
+  --zs-line-strong: #cfd8de;
+  --zs-muted: #5d6e78;
+  --zs-mint: #6fd3a8;
+  --zs-teal-soft: #e6f0f3;
+  --zs-shadow-sm: 0 1px 2px rgba(1, 22, 30, .05), 0 1px 3px rgba(1, 22, 30, .04);
+  --zs-shadow-md: 0 4px 14px rgba(1, 22, 30, .07);
+
+  /* Inputs, tarjetas y desplegables de Bootstrap pasan a blanco */
+  --bs-body-bg: #ffffff;
+  --bs-border-color: var(--zs-line-strong);
+  --bs-secondary-color: var(--zs-muted);
+  --bs-info-bg-subtle: #f5f8fa;
+  --bs-border-radius: .55rem;
+}
+
+body {
+  background-color: var(--zs-page-bg);
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3, .h1, .h2, .h3 { letter-spacing: -.015em; }
+
+.text-secondary { color: var(--zs-muted) !important; }
+
+.btn { font-weight: 600; }
+.btn-primary { box-shadow: 0 1px 2px rgba(1, 22, 30, .15); }
+
+/* --------------------------------------------------------------------------
+   Marca (sidebar y login)
+   -------------------------------------------------------------------------- */
+.zs-brand {
+  display: flex;
+  align-items: center;
+  gap: .7rem;
+  color: #fff;
+  text-decoration: none;
+}
+
+.zs-brand-mark {
+  /* Logo del equipo (Z + llave + S) en blanco sobre la barra oscura */
+  width: auto;
+  height: 40px;
+  flex-shrink: 0;
+  filter: brightness(0) invert(1);
+}
+
+.sidebar .sidebar-brand img.zs-brand-mark { width: auto; max-width: none; height: 40px; }
+
+.zs-brand-text {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.1;
+  min-width: 0;
+}
+
+.zs-brand-name {
+  font-family: var(--g4-font-title);
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: #fff;
+  white-space: nowrap;
+}
+
+.zs-brand-tag {
+  margin-top: .15rem;
+  color: var(--zs-mint);
+  font-size: .68rem;
+  font-weight: 700;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+}
+
+/* --------------------------------------------------------------------------
+   Sidebar
+   -------------------------------------------------------------------------- */
+.sidebar {
+  width: 16rem;
+  background:
+    radial-gradient(120% 40% at 0% 0%, rgba(31, 111, 134, .35), transparent 60%),
+    var(--g4-ink);
+  border-right: 1px solid rgba(255, 255, 255, .04);
+}
+
+.sidebar .sidebar-brand { padding: .35rem .35rem 0; }
+.sidebar .sidebar-brand:hover .zs-brand-name { color: #fff; }
+
+.sidebar .nav-link {
+  position: relative;
+  gap: .7rem;
+  padding: .55rem .8rem;
+  color: rgba(239, 246, 224, .72);
+  font-size: .94rem;
+  font-weight: 500;
+  transition: background-color .15s ease, color .15s ease;
+}
+
+.sidebar .nav-link i { font-size: 1.05rem; opacity: .9; }
+
+.sidebar .nav-link:hover {
+  background-color: rgba(255, 255, 255, .06);
+  color: #fff;
+}
+
+.sidebar .nav-link.active {
+  background: linear-gradient(90deg, rgba(111, 211, 168, .16), rgba(31, 111, 134, .35));
+  color: #fff;
+  font-weight: 600;
+}
+
+.sidebar .nav-link.active::before {
+  content: "";
+  position: absolute;
+  left: -1rem;
+  top: .45rem;
+  bottom: .45rem;
+  width: 3px;
+  border-radius: 0 3px 3px 0;
+  background-color: var(--zs-mint);
+}
+
+.sidebar .nav-link.active i { color: var(--zs-mint); opacity: 1; }
+
+.sidebar .sidebar-divider { border-top-color: rgba(255, 255, 255, .08); }
+
+.sidebar .sidebar-user {
+  padding: .5rem .6rem;
+  border-radius: .65rem;
+  background-color: rgba(255, 255, 255, .05);
+  color: #fff;
+}
+
+.sidebar .sidebar-user:hover { background-color: rgba(255, 255, 255, .09); }
+.sidebar .sidebar-user .small { font-weight: 600; }
+.sidebar .avatar-placeholder { background-color: var(--zs-mint); color: var(--g4-ink); }
+
+@media (max-width: 991.98px) {
+  .sidebar { width: 100%; }
+  .sidebar .nav-link.active::before { display: none; }
+}
+
+/* --------------------------------------------------------------------------
+   Tarjetas y paneles
+   -------------------------------------------------------------------------- */
+.zs-card,
+.table-panel {
+  background-color: var(--zs-surface);
+  border: 1px solid var(--zs-line);
+  border-radius: 1rem;
+  box-shadow: var(--zs-shadow-sm);
+}
+
+.zs-welcome {
+  background:
+    radial-gradient(circle at 100% 0%, rgba(111, 211, 168, .22), transparent 45%),
+    var(--zs-surface);
+}
+
+.zs-title { font-size: clamp(1.9rem, 1.4rem + 1.6vw, 2.7rem); letter-spacing: -.025em; }
+.zs-lead { color: var(--zs-muted); }
+
+.zs-art { background-color: var(--g4-ink); border-color: var(--g4-ink); }
+.zs-flow-dot { box-shadow: 0 0 0 .4rem var(--zs-surface); }
+
+/* Cabeceras de página: mismo tamaño en listados, detalles y formularios */
+.table-panel-title {
+  font-size: clamp(1.6rem, 1.3rem + 1vw, 2.1rem);
+  font-weight: 700;
+  letter-spacing: -.02em;
+}
+
+.table-panel-header {
+  padding: .25rem .25rem 1.1rem;
+}
+
+.table-panel-header p.text-secondary { font-size: .95rem; }
+
+.editor-form h1 {
+  font-size: clamp(1.6rem, 1.3rem + 1vw, 2.1rem) !important;
+  letter-spacing: -.02em;
+}
+
+/* Buscador de los listados */
+.table-search {
+  min-height: 2.6rem;
+  border-color: var(--zs-line-strong);
+  background-color: #fff;
+}
+
+/* Filtros de tickets (admin) en una franja suave */
+.zs-filters {
+  margin: 0 0 1rem;
+  padding: .85rem 1rem !important;
+  border: 1px solid var(--zs-line);
+  border-radius: .75rem;
+  background-color: #f7f9fb;
+}
+
+.zs-filters .form-label {
+  color: var(--zs-muted);
+  font-size: .72rem;
+  font-weight: 700;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+}
+
+.zs-filters > div { flex: 1 1 8rem; min-width: 0; }
+
+.zs-filters .form-select,
+.zs-filters .form-control { background-color: #fff; }
+
+/* --------------------------------------------------------------------------
+   Tablas
+   -------------------------------------------------------------------------- */
+.table-panel { --table-border-color: var(--zs-line); }
+
+.app-table-scroll { border-color: var(--zs-line); border-radius: .75rem; }
+
+.app-table thead { background-color: #f5f8fa; }
+
+.app-table thead th {
+  padding-top: .7rem;
+  padding-bottom: .7rem;
+  border-bottom: 1px solid var(--zs-line);
+  color: var(--zs-muted);
+  font-size: .74rem;
+  font-weight: 700;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+}
+
+.app-table tbody th,
+.app-table tbody td {
+  padding-top: .8rem;
+  padding-bottom: .8rem;
+  font-size: .93rem;
+}
+
+.app-table tbody tr { border-top-color: #edf1f4; }
+.app-table tbody tr:first-child { border-top: 0; }
+
+.app-table tbody tr:hover,
+.app-table tbody tr:focus-within { background-color: #f4f9fa; }
+
+.app-table tbody th a,
+.app-table tbody td a:not(.table-row-action) {
+  color: var(--g4-teal);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.app-table tbody th a:hover,
+.app-table tbody td a:not(.table-row-action):hover { color: var(--g4-ink); text-decoration: underline; }
+
+/* Estados y prioridades siempre en una sola línea */
+.app-table .table-label[class*="zs-"] { white-space: nowrap; }
+.app-table tbody small { color: var(--zs-muted); }
+
+.app-table tbody tr.ticket-row-unassigned { background-color: #fff8e6; }
+.app-table tbody tr.ticket-row-unassigned:hover { background-color: #fff1cc; }
+
+.table-row-action { color: var(--zs-muted); }
+.table-row-action:hover { background-color: var(--zs-teal-soft); color: var(--g4-teal); }
+
+.table-panel-empty {
+  border-style: dashed;
+  background-color: #f7f9fb;
+  color: var(--zs-muted);
+}
+
+/* --------------------------------------------------------------------------
+   Etiquetas (badges): un color por significado
+   -------------------------------------------------------------------------- */
+.table-label {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .4rem;
+  min-width: 0;
+  padding: .22rem .65rem;
+  border: 1px solid #dfe5ea;
+  border-radius: 999px;
+  background-color: #f1f4f7;
+  color: #3d4d57;
+  font-size: .78rem;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+/* Variantes genéricas que ya usabais (Activo, Interno, etc.) */
+.table-label-sage { background-color: #e7f6ee; border-color: #c4e8d4; color: #18794e; }
+.table-label-sand { background-color: #fff6e0; border-color: #f5e0a8; color: #8a5a00; }
+.table-label-blue { background-color: #e8f1fb; border-color: #c8dcf3; color: #1d5fa8; }
+.table-label-teal { background-color: var(--zs-teal-soft); border-color: #c9dde3; color: var(--g4-teal); }
+
+/* Estado del ticket: pastilla con punto de color */
+.table-label[class*="zs-status-"]::before {
+  content: "";
+  width: .45rem;
+  height: .45rem;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background-color: currentColor;
+}
+
+.table-label.zs-status-open            { background-color: #e8f1fb; border-color: #c8dcf3; color: #1d5fa8; }
+.table-label.zs-status-inprogress      { background-color: #e3f4f5; border-color: #bfe3e6; color: #0f6b73; }
+.table-label.zs-status-waitingcustomer { background-color: #f2edfc; border-color: #dccff7; color: #6a3fc0; }
+.table-label.zs-status-resolved        { background-color: #e7f6ee; border-color: #c4e8d4; color: #18794e; }
+.table-label.zs-status-closed          { background-color: #eef1f4; border-color: #dbe1e6; color: #56636d; }
+
+/* Prioridad: etiqueta rectangular con más peso cuanto más urgente */
+.table-label[class*="zs-prio-"] {
+  border-radius: .4rem;
+  font-weight: 700;
+}
+
+.table-label.zs-prio-low    { background-color: #eef2f6; border-color: #d9e0e7; color: #4a5865; }
+.table-label.zs-prio-medium { background-color: #fff7e0; border-color: #f3df9e; color: #8a5d00; }
+.table-label.zs-prio-high   { background-color: #fff0e5; border-color: #fbd2b4; color: #b9480b; }
+.table-label.zs-prio-urgent { background-color: #d92d20; border-color: #d92d20; color: #fff; }
+
+/* --------------------------------------------------------------------------
+   Inicio: KPIs y accesos rápidos
+   -------------------------------------------------------------------------- */
+.zs-metric {
+  position: relative;
+  padding: 1.25rem 1.35rem;
+  gap: .1rem;
+}
+
+.zs-metric i {
+  display: inline-grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  margin-bottom: .6rem;
+  border-radius: .7rem;
+  font-size: 1.1rem;
+}
+
+.zs-metric strong { font-size: 2.3rem; font-weight: 700; letter-spacing: -.02em; }
+.zs-metric span { color: var(--zs-muted); font-size: .85rem; font-weight: 600; }
+
+.zs-metric-open i     { background-color: #fff0e5; color: #c2560c; }
+.zs-metric-progress i { background-color: #e3f4f5; color: #0f6b73; }
+.zs-metric-done i     { background-color: #e7f6ee; color: #18794e; }
+
+.zs-metric-open     { border-top: 3px solid #f08a3c; }
+.zs-metric-progress { border-top: 3px solid #2a9aa5; }
+.zs-metric-done     { border-top: 3px solid #2e9e6b; }
+
+.zs-metric-company {
+  background: linear-gradient(135deg, #1b6177, var(--g4-teal));
+  border-color: var(--g4-teal);
+  border-top: 3px solid var(--zs-mint);
+}
+
+.zs-metric-company i { background-color: rgba(255, 255, 255, .12); color: var(--zs-mint); }
+.zs-metric-company span { color: #cfe3e8; }
+
+.zs-quick { padding: 1.35rem; }
+
+.zs-quick i {
+  display: inline-grid;
+  place-items: center;
+  width: 2.6rem;
+  height: 2.6rem;
+  border-radius: .7rem;
+  background-color: var(--zs-teal-soft);
+  font-size: 1.15rem;
+}
+
+.zs-quick:hover { border-color: #9cc3cf; box-shadow: var(--zs-shadow-md); }
+
+/* --------------------------------------------------------------------------
+   Formularios
+   -------------------------------------------------------------------------- */
+.form-control,
+.form-select { border-color: var(--zs-line-strong); }
+
+.form-control:focus,
+.form-select:focus {
+  border-color: #3f8aa0;
+  box-shadow: 0 0 0 .2rem rgba(31, 111, 134, .15);
+}
+
+.form-label { font-weight: 600; }
+
+.editor-form-panel {
+  border-color: var(--zs-line);
+  background-color: #f7f9fb;
+}
+
+/* --------------------------------------------------------------------------
+   Pie de página
+   -------------------------------------------------------------------------- */
+.zs-footer {
+  border-top-color: var(--zs-line) !important;
+  background-color: #fff;
+  color: var(--zs-muted) !important;
+  font-size: .8rem;
+}
+
+.zs-footer strong { color: var(--g4-ink); }
+
+/* --------------------------------------------------------------------------
+   Login y registro: panel de marca + formulario
+   -------------------------------------------------------------------------- */
+.auth-page {
+  display: block;
+  padding: 0;
+  background: var(--zs-page-bg);
+}
+
+.zs-auth {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  min-height: 100vh;
+}
+
+.zs-auth-brand {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 2rem;
+  padding: clamp(2rem, 4vw, 3.5rem);
+  background:
+    radial-gradient(70% 55% at 100% 100%, rgba(111, 211, 168, .18), transparent 70%),
+    radial-gradient(80% 60% at 0% 0%, rgba(31, 111, 134, .55), transparent 70%),
+    var(--g4-ink);
+  color: #dfe9ec;
+}
+
+.zs-auth-brand .zs-brand-mark { height: 44px; }
+.zs-auth-brand .zs-brand-name { font-size: 1.3rem; }
+
+.zs-auth-pitch { max-width: 30rem; }
+
+.zs-auth-eyebrow {
+  margin-bottom: .9rem;
+  color: var(--zs-mint);
+  font-size: .78rem;
+  font-weight: 700;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+}
+
+.zs-auth-pitch h2 {
+  color: #fff;
+  font-size: clamp(1.8rem, 1.2rem + 1.8vw, 2.7rem);
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+.zs-auth-lead {
+  margin: 1rem 0 1.75rem;
+  color: #b9ccd2;
+  font-size: 1.05rem;
+}
+
+.zs-auth-points li {
+  display: flex;
+  align-items: center;
+  gap: .75rem;
+  margin-bottom: .8rem;
+  color: #e6eff1;
+}
+
+.zs-auth-points i {
+  display: inline-grid;
+  place-items: center;
+  width: 2.1rem;
+  height: 2.1rem;
+  flex-shrink: 0;
+  border-radius: .6rem;
+  background-color: rgba(111, 211, 168, .14);
+  color: var(--zs-mint);
+}
+
+.zs-auth-foot { margin: 0; color: #7f99a2; font-size: .8rem; }
+
+.zs-auth > .auth-card {
+  align-self: center;
+  justify-self: center;
+  width: calc(100% - 3rem);
+  max-width: 28rem;
+  margin: 2rem 0;
+  border: 1px solid var(--zs-line) !important;
+  border-radius: 1rem;
+  background-color: #fff;
+  box-shadow: var(--zs-shadow-md) !important;
+}
+
+.auth-logo {
+  width: auto;
+  height: 3.5rem;
+  padding: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+
+.auth-card h1 { font-family: var(--g4-font-title); letter-spacing: -.02em; }
+
+.auth-card .form-control {
+  padding: .65rem .9rem;
+  border: 1px solid var(--zs-line-strong);
+  box-shadow: none;
+}
+
+.auth-card .form-control:focus {
+  border-color: #3f8aa0;
+  box-shadow: 0 0 0 .2rem rgba(31, 111, 134, .15);
+}
+
+.auth-card .btn-primary {
+  padding: .7rem;
+  border-radius: .6rem;
+  text-transform: none;
+  letter-spacing: 0;
+  font-size: 1rem;
+}
+
+.auth-card a { font-weight: 600; }
+
+@media (max-width: 991.98px) {
+  .zs-auth { grid-template-columns: 1fr; }
+  .zs-auth-brand { gap: 1rem; padding: 1.5rem; }
+  .zs-auth-points,
+  .zs-auth-lead,
+  .zs-auth-foot { display: none; }
+  .zs-auth-pitch h2 { font-size: 1.4rem; }
+}

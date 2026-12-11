@@ -17,6 +17,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>@(ViewData["Title"] is null ? "ZolveSolutions" : $"{ViewData["Title"]} · ZolveSolutions")</title>
+    <link rel="icon" type="image/webp" href="~/logo/LogoZolveSolutions.webp" />
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="~/lib/bootstrap-icons/bootstrap-icons.min.css" />
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css"
@@ -27,14 +28,15 @@
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
     @await RenderSectionAsync("Styles", required: false)
+    <link rel="stylesheet" href="~/css/uiux.css" asp-append-version="true" />
 </head>
 <body>
     <div class="app-shell d-flex flex-column flex-lg-row">
         <aside class="sidebar d-flex flex-column p-3">
             <div class="d-flex justify-content-between align-items-center">
-                <a class="sidebar-brand d-block flex-grow-1 text-center mb-lg-3" asp-controller="Home" asp-action="Index">
-                    <img class="rounded d-block mx-auto" src="~/logo/logoHelpDesk%20.webp" alt="ZolveSolutions" height="56" />
-                    <span class="d-block fs-3 fw-semibold text-white lh-1 mt-0">Zolve Solutions</span>
+                <a class="sidebar-brand zs-brand flex-grow-1 mb-lg-3" asp-controller="Home" asp-action="Index">
+                    <img class="zs-brand-mark" src="~/logo/LogoZolveSolutions-transparente.webp" alt="" height="40" />
+                    <span class="zs-brand-text"><span class="zs-brand-name">Zolve Solutions</span><small class="zs-brand-tag">HelpDesk</small></span>
                 </a>
                 <button class="btn btn-outline-light btn-sm d-lg-none" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav"
                         aria-controls="mainNav" aria-expanded="false" aria-label="Mostrar navegación">
@@ -120,8 +122,11 @@
                 @RenderBody()
             </main>
 
-            <footer class="border-top py-3 px-lg-4 text-secondary small">
-                <div class="container-fluid">ZolveSolutions · G4 ASP.NET · .NET 10 · EF Core · SQLite</div>
+            <footer class="zs-footer border-top py-3 px-lg-4 text-secondary small">
+                <div class="container-fluid d-flex flex-wrap justify-content-between gap-2">
+                    <span><strong>Zolve Solutions</strong> · Centro de ayuda y soporte técnico · © @DateTime.Now.Year</span>
+                    <span><i class="bi bi-clock me-1" aria-hidden="true"></i>Atención de lunes a viernes, de 8:00 a 18:00 · Proyecto G4 · ASP.NET Core</span>
+                </div>
             </footer>
         </div>
     </div>

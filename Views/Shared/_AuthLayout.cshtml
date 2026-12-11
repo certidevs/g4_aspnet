@@ -8,18 +8,40 @@
     <link rel="stylesheet" href="~/lib/bootstrap-icons/bootstrap-icons.min.css" />
     <link rel="stylesheet" href="~/css/site.css" />
     <link rel="stylesheet" href="~/css/auth.css" />
+    <link rel="icon" type="image/webp" href="~/logo/LogoZolveSolutions.webp" />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" />
+    <link rel="stylesheet" href="~/css/uiux.css" asp-append-version="true" />
 </head>
 <body class="auth-page">
+    <div class="zs-auth">
+    <aside class="zs-auth-brand">
+        <div class="zs-brand">
+            <img class="zs-brand-mark" src="~/logo/LogoZolveSolutions-transparente.webp" alt="" height="44" />
+            <span class="zs-brand-text"><span class="zs-brand-name">Zolve Solutions</span><small class="zs-brand-tag">HelpDesk</small></span>
+        </div>
+        <div class="zs-auth-pitch">
+            <p class="zs-auth-eyebrow">Centro de ayuda para empresas</p>
+            <h2>Tus incidencias, resueltas sin perder el hilo.</h2>
+            <p class="zs-auth-lead">Abre tickets, sigue su estado en tiempo real y habla con el equipo técnico desde un único lugar.</p>
+            <ul class="zs-auth-points list-unstyled">
+                <li><i class="bi bi-ticket-perforated" aria-hidden="true"></i>Tickets por proyecto, categoría y prioridad</li>
+                <li><i class="bi bi-people" aria-hidden="true"></i>Técnicos y jefes de equipo coordinados</li>
+                <li><i class="bi bi-chat-left-text" aria-hidden="true"></i>Comentarios públicos e internos en cada ticket</li>
+            </ul>
+        </div>
+        <p class="zs-auth-foot">© @DateTime.Now.Year Zolve Solutions · Soporte de lunes a viernes, de 8:00 a 18:00</p>
+    </aside>
     <main class="auth-card card border-0 shadow">
         <div class="card-body p-4 p-md-5">
             <div class="text-center mb-4">
-                <img class="auth-logo" src="~/logo/logoHelpDesk%20.webp" alt="ZolveSolutions" />
+                <img class="auth-logo" src="~/logo/LogoZolveSolutions-transparente.webp" alt="ZolveSolutions" />
                 <h1 class="h3 fw-bold mt-3 mb-1">@ViewData["Heading"]</h1>
                 <p class="text-secondary small mb-0">@ViewData["Subheading"]</p>
             </div>
             @RenderBody()
         </div>
     </main>
+    </div>
 
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
