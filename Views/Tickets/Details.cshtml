@@ -53,8 +53,8 @@
         }
     </div>
     <div class="d-flex flex-wrap align-items-center gap-2 mt-3">
-        <span class="table-label @statusLabelClass"><span class="visually-hidden">Estado: </span>@Html.DisplayFor(model => model.Status)</span>
-        <span class="table-label @priorityLabelClass"><span class="visually-hidden">Prioridad: </span>@Html.DisplayFor(model => model.Priority)</span>
+        <span class="table-label @statusLabelClass zs-status-@(Model.Status.ToString().ToLowerInvariant())"><span class="visually-hidden">Estado: </span>@Html.DisplayFor(model => model.Status)</span>
+        <span class="table-label @priorityLabelClass zs-prio-@(Model.Priority.ToString().ToLowerInvariant())"><span class="visually-hidden">Prioridad: </span>@Html.DisplayFor(model => model.Priority)</span>
         <span class="table-label text-wrap text-break @(Model.AssignedTo is null ? "table-label-sand" : "")"><span class="visually-hidden">Técnico asignado: </span>@assignedTechnician</span>
     </div>
 </header>
