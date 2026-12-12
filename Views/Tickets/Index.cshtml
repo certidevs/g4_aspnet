@@ -140,13 +140,6 @@
                     @foreach (var ticket in Model)
                     {
                         var highlightUnassigned = isTeamLeader && !isAdmin && ticket.AssignedToId is null;
-                        var priorityClass = ticket.Priority switch
-                        {
-                            TicketPriority.Medium => "table-label-sage",
-                            TicketPriority.High => "table-label-blue",
-                            TicketPriority.Urgent => "table-label-teal",
-                            _ => ""
-                        };
                         var statusClass = ticket.Status switch
                         {
                             TicketStatus.Open => "table-label-blue",
@@ -178,7 +171,7 @@
                             {
                                 <td>@ticket.Project.Name</td>
                             }
-                            <td><span class="table-label @priorityClass">@Html.DisplayFor(modelItem => ticket.Priority)</span></td>
+                            <td><span class="table-label" data-priority="@ticket.Priority">@Html.DisplayFor(modelItem => ticket.Priority)</span></td>
                             <td><span class="table-label @statusClass">@Html.DisplayFor(modelItem => ticket.Status)</span></td>
                             @if (showCompanyAndProject)
                             {

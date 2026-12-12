@@ -18,13 +18,6 @@
     var isCreator = User.Identity?.IsAuthenticated == true
         && User.FindFirstValue(ClaimTypes.NameIdentifier) == Model.CreatedById;
     var isClosed = Model.Status == TicketStatus.Closed;
-    var priorityLabelClass = Model.Priority switch
-    {
-        TicketPriority.Medium => "table-label-sage",
-        TicketPriority.High => "table-label-blue",
-        TicketPriority.Urgent => "table-label-teal",
-        _ => ""
-    };
     var statusLabelClass = Model.Status switch
     {
         TicketStatus.Open => "table-label-blue",
@@ -54,7 +47,7 @@
     </div>
     <div class="d-flex flex-wrap align-items-center gap-2 mt-3">
         <span class="table-label @statusLabelClass"><span class="visually-hidden">Estado: </span>@Html.DisplayFor(model => model.Status)</span>
-        <span class="table-label @priorityLabelClass"><span class="visually-hidden">Prioridad: </span>@Html.DisplayFor(model => model.Priority)</span>
+        <span class="table-label" data-priority="@Model.Priority"><span class="visually-hidden">Prioridad: </span>@Html.DisplayFor(model => model.Priority)</span>
         <span class="table-label text-wrap text-break @(Model.AssignedTo is null ? "table-label-sand" : "")"><span class="visually-hidden">Técnico asignado: </span>@assignedTechnician</span>
     </div>
 </header>

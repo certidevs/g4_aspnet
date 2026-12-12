@@ -29,13 +29,14 @@
         </div>
     </div>
 
-    <div class="row row-cols-3 g-3">
+    <div class="row g-3">
         <div class="col">
             <dl class="h-100 bg-white border rounded-3 p-3 mb-0">
                 <dt class="small mb-1"><i class="bi bi-building me-2" aria-hidden="true"></i>Empresa</dt>
                 <dd class="mb-0 fw-semibold text-break"><a asp-controller="Companies" asp-action="Details" asp-route-id="@Model.CompanyId">@Model.Company.Name</a></dd>
             </dl>
         </div>
+        @*
         <div class="col">
             <dl class="h-100 bg-white border rounded-3 p-3 mb-0">
                 <dt class="small mb-1"><i class="bi bi-headset me-2" aria-hidden="true"></i>Nivel de soporte</dt>
@@ -48,6 +49,7 @@
                 <dd class="mb-0 fw-semibold">@Model.ResponseTimeHours @(Model.ResponseTimeHours == 1 ? "hora" : "horas")</dd>
             </dl>
         </div>
+        *@
     </div>
 
     <div class="border-top mt-4 pt-3">
@@ -86,7 +88,7 @@
                         <tr>
                             <th scope="row">@ticket.Title</th>
                             <td><span class="table-label">@Html.DisplayFor(modelItem => ticket.Status)</span></td>
-                            <td><span class="table-label">@Html.DisplayFor(modelItem => ticket.Priority)</span></td>
+                            <td><span class="table-label" data-priority="@ticket.Priority">@Html.DisplayFor(modelItem => ticket.Priority)</span></td>
                             <td class="text-end">
                                 <a class="btn btn-sm btn-outline-primary text-nowrap" asp-controller="Tickets" asp-action="Details" asp-route-id="@ticket.Id" aria-label="Ver ticket: @ticket.Title">
                                     Ver <i class="bi bi-arrow-right ms-1" aria-hidden="true"></i>
