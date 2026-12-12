@@ -176,6 +176,26 @@
 .table-label-blue { background-color: #446f7c; color: #fff; }
 .table-label-teal { background-color: #0b4f5c; color: #fff; }
 
+.table-label[data-priority="Urgent"] {
+  background-color: #fbd9df;
+  color: #981735;
+}
+
+.table-label[data-priority="High"] {
+  background-color: #fee4d1;
+  color: #963c13;
+}
+
+.table-label[data-priority="Medium"] {
+  background-color: #fff0b5;
+  color: #735300;
+}
+
+.table-label[data-priority="Low"] {
+  background-color: #e8ebee;
+  color: #46505a;
+}
+
 .table-row-actions {
   display: flex;
   justify-content: flex-end;
