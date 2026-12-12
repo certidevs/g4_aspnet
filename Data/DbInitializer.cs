@@ -10,7 +10,7 @@ public static class DbInitializer
     public static async Task InitializeAsync(IServiceProvider services)
     {
         var context = services.GetRequiredService<ApplicationDbContext>();
-        
+
         // Proyecto de clase sin migraciones: la base se borra y se vuelve a crear
         // desde las entidades en cada arranque (como create-drop con H2 en Spring).
         context.Database.EnsureDeleted();
@@ -29,7 +29,7 @@ public static class DbInitializer
                 new Company { Name = "TechCorp Solutions", TaxId = "A12345678", Email = "soporte@techcorp.example", Phone = "910000001" },
                 new Company { Name = "Innovación Digital S.L.", TaxId = "B98765432", Email = "contacto@innovaciondigital.example", Phone = "910000002" },
                 new Company { Name = "Fundación Horizonte", TaxId = "G11223344", Email = "info@fundacionhorizonte.example", Phone = "910000003" },
-                new Company { Name = "Sin empresa", TaxId = "Z0000000", Email = "lorem@ipsum.example", Phone = "000000000" }
+                new Company { Name = "Sin empresa", TaxId = "Z0000000", Email = "lorem@ipsum.example", Phone = "000000000", IsActive = false }
             );
             await context.SaveChangesAsync();
         }
@@ -39,12 +39,12 @@ public static class DbInitializer
         if (!await context.Projects.AnyAsync())
         {
             context.Projects.AddRange(
-                new Project { Name = "Youtube", Description = "Creacion de videos", SupportLevel = SupportLevel.Premium, ResponseTimeHours = 4, CompanyId = 1 },
-                new Project { Name = "Gmail", Description = "Creacion de la plataforma de correo", SupportLevel = SupportLevel.Premium, ResponseTimeHours = 2, CompanyId = 2 },
-                new Project { Name = "YoutubeMusic", Description = "Creacion de videos musicales", SupportLevel = SupportLevel.Standard, ResponseTimeHours = 3, CompanyId = 1 },
+                new Project { Name = "ZolveTube", Description = "Creacion de videos", SupportLevel = SupportLevel.Premium, ResponseTimeHours = 4, CompanyId = 1 },
+                new Project { Name = "Zolmail", Description = "Creacion de la plataforma de correo", SupportLevel = SupportLevel.Premium, ResponseTimeHours = 2, CompanyId = 2 },
+                new Project { Name = "ZolveMusic", Description = "Creacion de videos musicales", SupportLevel = SupportLevel.Standard, ResponseTimeHours = 3, CompanyId = 1 },
                 new Project { Name = "Portal de voluntariado", Description = "Web para gestionar voluntarios y donaciones", SupportLevel = SupportLevel.Basic, ResponseTimeHours = 48, CompanyId = 3 },
                 new Project { Name = "Intranet antigua", Description = "Proyecto finalizado, ya sin soporte", SupportLevel = SupportLevel.Basic, ResponseTimeHours = 72, IsActive = false, CompanyId = 2 },
-                new Project { Name = "Sin proyecto", Description = "Proyecto para los usuarios recién creados", SupportLevel = SupportLevel.Basic, ResponseTimeHours = 48, CompanyId = 4}
+                new Project { Name = "Sin proyecto", Description = "Proyecto para los usuarios recién creados", SupportLevel = SupportLevel.Basic, ResponseTimeHours = 48, CompanyId = 4 }
             );
             await context.SaveChangesAsync();
         }
@@ -79,7 +79,7 @@ public static class DbInitializer
             displayName: "Administrador",
             password: "Admin123!",
             role: RoleNames.Admin);
-            
+
         // Técnicos de soporte: tampoco pertenecen a ninguna empresa cliente.
         await EnsureUserAsync(
             userManager,
@@ -104,7 +104,7 @@ public static class DbInitializer
             displayName: "Elena Torres",
             password: "Tecnico123!",
             role: RoleNames.Technician);
-        
+
         await EnsureUserAsync(
             userManager,
             username: "TecnicoSuperior",
@@ -147,9 +147,9 @@ public static class DbInitializer
         if (!await context.Tickets.AnyAsync())
         {
             // Obtenemos registros reales de la base de datos para evitar errores de claves foráneas
-            var youtube = await context.Projects.FirstAsync(p => p.Name == "Youtube");
-            var gmail = await context.Projects.FirstAsync(p => p.Name == "Gmail");
-            var youtubeMusic = await context.Projects.FirstAsync(p => p.Name == "YoutubeMusic");
+            var zolveTube = await context.Projects.FirstAsync(p => p.Name == "ZolveTube");
+            var zolmail = await context.Projects.FirstAsync(p => p.Name == "Zolmail");
+            var zolveMusic = await context.Projects.FirstAsync(p => p.Name == "ZolveMusic");
             var voluntariado = await context.Projects.FirstAsync(p => p.Name == "Portal de voluntariado");
 
             var hardware = await context.Categories.FirstAsync(c => c.Name == "Hardware");
@@ -175,8 +175,8 @@ public static class DbInitializer
                     Description = "Los usuarios reportan fallo 500 en el login.",
                     Priority = TicketPriority.Medium,
                     Status = TicketStatus.Open,
-                    CreatedAt = FechaDemo(11, 4, 9, 30),
-                    ProjectId = youtube.Id,
+                    CreatedAt = FechaDemo(12, 4, 9, 30),
+                    ProjectId = zolveTube.Id,
                     CategoryId = software.Id,
                     CreatedById = user1.Id,
                     AssignedToId = tecnico1.Id
@@ -187,7 +187,7 @@ public static class DbInitializer
                     Description = "Las peticiones de cobro tardan más de 10 segundos.",
                     Priority = TicketPriority.High,
                     Status = TicketStatus.InProgress,
-                    CreatedAt = FechaDemo(11, 3, 12, 15),
+                    CreatedAt = FechaDemo(12, 3, 12, 15),
                     ProjectId = voluntariado.Id,
                     CategoryId = pagos.Id,
                     CreatedById = user3.Id,
@@ -199,12 +199,12 @@ public static class DbInitializer
                     Description = "El certificado expira la próxima semana en el servidor principal.",
                     Priority = TicketPriority.High,
                     Status = TicketStatus.Resolved,
-                    CreatedAt = FechaDemo(10, 30, 9, 0),
-                    ProjectId = gmail.Id,
+                    CreatedAt = FechaDemo(12, 2, 9, 0),
+                    ProjectId = zolmail.Id,
                     CategoryId = software.Id,
                     CreatedById = user2.Id,
                     AssignedToId = tecnico3.Id,
-                    ResolvedAt = FechaDemo(11, 2, 17, 0)
+                    ResolvedAt = FechaDemo(12, 7, 17, 0),
                 },
                 new Ticket
                 {
@@ -212,12 +212,12 @@ public static class DbInitializer
                     Description = "El menú hamburguesa se solapa con el logotipo principal.",
                     Priority = TicketPriority.High,
                     Status = TicketStatus.Closed,
-                    CreatedAt = FechaDemo(10, 28, 9, 0),
-                    ProjectId = youtube.Id,
+                    CreatedAt = FechaDemo(12, 2, 9, 0),
+                    ProjectId = zolveTube.Id,
                     CategoryId = software.Id,
                     CreatedById = user1.Id,
                     AssignedToId = tecnico1.Id,
-                    ResolvedAt = FechaDemo(11, 1, 16, 0)
+                    ResolvedAt = FechaDemo(12, 7, 16, 0)
                 },
                 new Ticket
                 {
@@ -225,7 +225,7 @@ public static class DbInitializer
                     Description = "Requerido por normativa fiscal vigente en el registro de usuarios.",
                     Priority = TicketPriority.Low,
                     Status = TicketStatus.Open,
-                    CreatedAt = FechaDemo(11, 2, 10, 45),
+                    CreatedAt = FechaDemo(12, 7, 10, 45),
                     ProjectId = voluntariado.Id,
                     CategoryId = sugerencia.Id,
                     CreatedById = user3.Id,
@@ -237,8 +237,8 @@ public static class DbInitializer
                     Description = "El correo de toda la empresa no envía ni recibe mensajes desde las 7:30.",
                     Priority = TicketPriority.Urgent,
                     Status = TicketStatus.InProgress,
-                    CreatedAt = FechaDemo(11, 5, 7, 45),
-                    ProjectId = gmail.Id,
+                    CreatedAt = FechaDemo(12, 5, 7, 45),
+                    ProjectId = zolmail.Id,
                     CategoryId = software.Id,
                     CreatedById = user2.Id,
                     AssignedToId = tecnico3.Id
@@ -249,8 +249,8 @@ public static class DbInitializer
                     Description = "Queremos pagar con transferencia en lugar de con la tarjeta que caduca.",
                     Priority = TicketPriority.Medium,
                     Status = TicketStatus.WaitingCustomer,
-                    CreatedAt = FechaDemo(11, 3, 16, 20),
-                    ProjectId = youtubeMusic.Id,
+                    CreatedAt = FechaDemo(12, 3, 16, 20),
+                    ProjectId = zolveMusic.Id,
                     CategoryId = pagos.Id,
                     CreatedById = user1.Id,
                     AssignedToId = tecnico1.Id
@@ -261,12 +261,12 @@ public static class DbInitializer
                     Description = "Una persona ha dejado la empresa y su cuenta debe desactivarse.",
                     Priority = TicketPriority.Low,
                     Status = TicketStatus.Resolved,
-                    CreatedAt = FechaDemo(11, 1, 11, 0),
-                    ProjectId = gmail.Id,
+                    CreatedAt = FechaDemo(12, 1, 11, 0),
+                    ProjectId = zolmail.Id,
                     CategoryId = baja.Id,
                     CreatedById = user2.Id,
                     AssignedToId = tecnico2.Id,
-                    ResolvedAt = FechaDemo(11, 2, 9, 30)
+                    ResolvedAt = FechaDemo(12, 2, 9, 30)
                 },
                 new Ticket
                 {
@@ -274,8 +274,8 @@ public static class DbInitializer
                     Description = "Nos gustaría poder usar la aplicación con un tema oscuro por la noche.",
                     Priority = TicketPriority.Low,
                     Status = TicketStatus.Open,
-                    CreatedAt = FechaDemo(11, 5, 8, 10),
-                    ProjectId = youtubeMusic.Id,
+                    CreatedAt = FechaDemo(12, 5, 8, 10),
+                    ProjectId = zolveMusic.Id,
                     CategoryId = sugerencia.Id,
                     CreatedById = user1.Id
                     // Sin AssignedToId: todavía no tiene técnico asignado.
@@ -286,7 +286,7 @@ public static class DbInitializer
                     Description = "El portátil de coordinación no enciende y hoy hay una reunión con voluntarios.",
                     Priority = TicketPriority.High,
                     Status = TicketStatus.Open,
-                    CreatedAt = FechaDemo(11, 5, 9, 20),
+                    CreatedAt = FechaDemo(12, 5, 9, 20),
                     ProjectId = voluntariado.Id,
                     CategoryId = hardware.Id,
                     CreatedById = user3.Id
@@ -298,12 +298,12 @@ public static class DbInitializer
                     Description = "El importe de la factura de octubre es mayor que el de septiembre.",
                     Priority = TicketPriority.Medium,
                     Status = TicketStatus.Closed,
-                    CreatedAt = FechaDemo(10, 27, 15, 0),
-                    ProjectId = youtube.Id,
+                    CreatedAt = FechaDemo(12, 2, 15, 0),
+                    ProjectId = zolveTube.Id,
                     CategoryId = pagos.Id,
                     CreatedById = user1.Id,
                     AssignedToId = tecnico3.Id,
-                    ResolvedAt = FechaDemo(10, 29, 12, 0)
+                    ResolvedAt = FechaDemo(12, 3, 12, 0)
                 },
                 new Ticket
                 {
@@ -311,7 +311,7 @@ public static class DbInitializer
                     Description = "La web se queda sin respuesta cuando enviamos el boletín a todos los voluntarios.",
                     Priority = TicketPriority.Urgent,
                     Status = TicketStatus.WaitingCustomer,
-                    CreatedAt = FechaDemo(11, 4, 18, 5),
+                    CreatedAt = FechaDemo(12, 4, 18, 5),
                     ProjectId = voluntariado.Id,
                     CategoryId = otros.Id,
                     CreatedById = user3.Id,
@@ -331,18 +331,22 @@ public static class DbInitializer
             var user1 = await GetUserAsync(userManager, "user");
             var user2 = await GetUserAsync(userManager, "user2");
             var user3 = await GetUserAsync(userManager, "user3");
+            var tecnico1 = await GetUserAsync(userManager, "tecnico1");
+            var tecnico2 = await GetUserAsync(userManager, "tecnico2");
+            var tecnico3 = await GetUserAsync(userManager, "tecnico3");
 
             // Buscamos cada ticket por su título para usar su Id real
             var allTickets = await context.Tickets.ToListAsync();
             int TicketId(string title) => allTickets.First(t => t.Title == title).Id;
 
             context.TicketComments.AddRange(
+                // Error de inicio de sesión (tecnico1)
                 new TicketComment
                 {
                     TicketId = TicketId("Error al iniciar sesión"),
                     AuthorId = user1.Id,
                     Message = "Ocurre desde ayer por la tarde, sobre todo con las cuentas nuevas.",
-                    CreatedAt = FechaDemo(11, 4, 10, 0)
+                    CreatedAt = FechaDemo(12, 4, 10, 0)
                 },
                 new TicketComment
                 {
@@ -350,113 +354,167 @@ public static class DbInitializer
                     AuthorId = admin.Id,
                     Message = "Revisar los logs de Identity antes de contestar al cliente.",
                     IsInternal = true,
-                    CreatedAt = FechaDemo(11, 4, 11, 15)
+                    CreatedAt = FechaDemo(12, 4, 11, 15)
                 },
                 new TicketComment
                 {
+                    TicketId = TicketId("Error al iniciar sesión"),
+                    AuthorId = tecnico1.Id,
+                    Message = "He reproducido el fallo 500. Parece un problema con la cookie de sesión; lo estoy investigando.",
+                    CreatedAt = FechaDemo(12, 4, 12, 0)
+                },
+
+                // Lentitud en pasarela de pago (tecnico2)
+                new TicketComment
+                {
                     TicketId = TicketId("Lentitud en pasarela de pago"),
-                    AuthorId = admin.Id,
+                    AuthorId = tecnico2.Id,
                     Message = "Hemos detectado consultas lentas en la base de datos y estamos optimizándolas.",
-                    CreatedAt = FechaDemo(11, 3, 13, 0)
+                    CreatedAt = FechaDemo(12, 3, 13, 0)
                 },
                 new TicketComment
                 {
                     TicketId = TicketId("Lentitud en pasarela de pago"),
                     AuthorId = user3.Id,
                     Message = "Gracias. ¿Tenéis una fecha estimada para la solución?",
-                    CreatedAt = FechaDemo(11, 3, 13, 30)
+                    CreatedAt = FechaDemo(12, 3, 13, 30)
                 },
                 new TicketComment
                 {
                     TicketId = TicketId("Lentitud en pasarela de pago"),
-                    AuthorId = admin.Id,
+                    AuthorId = tecnico2.Id,
                     Message = "Mañana por la mañana desplegamos el cambio y volvemos a medir los tiempos.",
-                    CreatedAt = FechaDemo(11, 3, 14, 10)
+                    CreatedAt = FechaDemo(12, 3, 14, 10)
                 },
                 new TicketComment
                 {
+                    TicketId = TicketId("Lentitud en pasarela de pago"),
+                    AuthorId = tecnico2.Id,
+                    Message = "Desplegado un índice en la tabla de cobros. Seguimos midiendo antes de dar el ticket por resuelto.",
+                    CreatedAt = FechaDemo(12, 4, 9, 0)
+                },
+
+                // Actualizar certificado (tecnico3)
+                new TicketComment
+                {
                     TicketId = TicketId("Actualizar certificado"),
-                    AuthorId = admin.Id,
+                    AuthorId = tecnico3.Id,
                     Message = "Certificado renovado e instalado en el servidor principal.",
-                    CreatedAt = FechaDemo(11, 2, 16, 45)
+                    CreatedAt = FechaDemo(12, 6, 16, 45)
                 },
                 new TicketComment
                 {
                     TicketId = TicketId("Actualizar certificado"),
                     AuthorId = user2.Id,
                     Message = "Confirmado, la web ya muestra el certificado nuevo. Gracias.",
-                    CreatedAt = FechaDemo(11, 2, 17, 30)
+                    CreatedAt = FechaDemo(12, 7, 17, 30)
                 },
+
+                // Fallo de diseño responsive en móvil (tecnico1)
                 new TicketComment
                 {
                     TicketId = TicketId("Fallo de diseño responsive en móvil"),
                     AuthorId = user1.Id,
                     Message = "Se ve en pantallas pequeñas, por ejemplo en un iPhone SE.",
-                    CreatedAt = FechaDemo(10, 28, 9, 40)
+                    CreatedAt = FechaDemo(12, 2, 9, 40)
                 },
                 new TicketComment
                 {
                     TicketId = TicketId("Fallo de diseño responsive en móvil"),
-                    AuthorId = admin.Id,
+                    AuthorId = tecnico1.Id,
                     Message = "Corregido en la última versión: el menú ya no tapa el logotipo.",
-                    CreatedAt = FechaDemo(11, 1, 15, 50)
+                    CreatedAt = FechaDemo(12, 6, 15, 50)
                 },
+
+                // Añadir campo NIF en formulario (tecnico2)
+                new TicketComment
+                {
+                    TicketId = TicketId("Añadir campo NIF en formulario"),
+                    AuthorId = tecnico2.Id,
+                    Message = "Anotado. Lo planificamos para la próxima versión, con validación del formato incluida.",
+                    CreatedAt = FechaDemo(12, 7, 12, 30)
+                },
+
+                // Servidor de correo caído (tecnico3)
                 new TicketComment
                 {
                     TicketId = TicketId("Servidor de correo caído"),
                     AuthorId = user2.Id,
                     Message = "Seguimos sin poder enviar correos, es urgente por un envío a clientes.",
-                    CreatedAt = FechaDemo(11, 5, 8, 0)
+                    CreatedAt = FechaDemo(12, 5, 8, 0)
                 },
                 new TicketComment
                 {
                     TicketId = TicketId("Servidor de correo caído"),
-                    AuthorId = admin.Id,
+                    AuthorId = tecnico3.Id,
                     Message = "El disco del relé de correo está lleno. Liberar espacio y avisar a infraestructura.",
                     IsInternal = true,
-                    CreatedAt = FechaDemo(11, 5, 8, 20)
+                    CreatedAt = FechaDemo(12, 5, 8, 20)
                 },
                 new TicketComment
                 {
                     TicketId = TicketId("Servidor de correo caído"),
-                    AuthorId = admin.Id,
+                    AuthorId = tecnico3.Id,
                     Message = "Ya estamos trabajando en ello. Os avisamos en cuanto se restablezca el servicio.",
-                    CreatedAt = FechaDemo(11, 5, 8, 25)
+                    CreatedAt = FechaDemo(12, 5, 8, 25)
                 },
+                new TicketComment
+                {
+                    TicketId = TicketId("Servidor de correo caído"),
+                    AuthorId = tecnico3.Id,
+                    Message = "Hemos liberado espacio en el disco. Estamos comprobando que se vacíe la cola de envío.",
+                    CreatedAt = FechaDemo(12, 5, 9, 15)
+                },
+
+                // Cambiar el método de pago de la suscripción (tecnico1)
                 new TicketComment
                 {
                     TicketId = TicketId("Cambiar el método de pago de la suscripción"),
-                    AuthorId = admin.Id,
+                    AuthorId = tecnico1.Id,
                     Message = "¿Puede enviarnos el IBAN de la cuenta desde la que quiere hacer la transferencia?",
-                    CreatedAt = FechaDemo(11, 4, 9, 0)
+                    CreatedAt = FechaDemo(12, 4, 9, 0)
                 },
+
+                // Dar de baja la cuenta de un empleado (tecnico2)
                 new TicketComment
                 {
                     TicketId = TicketId("Dar de baja la cuenta de un empleado"),
-                    AuthorId = admin.Id,
+                    AuthorId = tecnico2.Id,
                     Message = "La cuenta ya está desactivada y el correo redirigido a su responsable.",
-                    CreatedAt = FechaDemo(11, 2, 9, 25)
+                    CreatedAt = FechaDemo(12, 2, 9, 25)
                 },
+
+                // Duda sobre la factura de octubre (tecnico3)
                 new TicketComment
                 {
                     TicketId = TicketId("Duda sobre la factura de octubre"),
-                    AuthorId = admin.Id,
+                    AuthorId = tecnico3.Id,
                     Message = "La diferencia se debe a las licencias adicionales contratadas el 15 de octubre.",
-                    CreatedAt = FechaDemo(10, 28, 10, 30)
+                    CreatedAt = FechaDemo(12, 2, 10, 30)
                 },
                 new TicketComment
                 {
                     TicketId = TicketId("Duda sobre la factura de octubre"),
                     AuthorId = user1.Id,
                     Message = "Entendido, gracias por la explicación.",
-                    CreatedAt = FechaDemo(10, 29, 11, 45)
+                    CreatedAt = FechaDemo(12, 3, 11, 45)
+                },
+
+                // Caída de la web durante la campaña (tecnico1)
+                new TicketComment
+                {
+                    TicketId = TicketId("Caída de la web durante la campaña"),
+                    AuthorId = tecnico1.Id,
+                    Message = "Necesitamos los logs del servidor web del día del envío para ver qué ocurre.",
+                    CreatedAt = FechaDemo(12, 5, 9, 0)
                 },
                 new TicketComment
                 {
                     TicketId = TicketId("Caída de la web durante la campaña"),
-                    AuthorId = admin.Id,
-                    Message = "Necesitamos los logs del servidor web del día del envío para ver qué ocurre.",
-                    CreatedAt = FechaDemo(11, 5, 9, 0)
+                    AuthorId = tecnico1.Id,
+                    Message = "Sospecho que el envío masivo satura el servidor. Mientras llegan los logs, limitamos el ritmo de envío.",
+                    IsInternal = true,
+                    CreatedAt = FechaDemo(12, 5, 10, 0)
                 }
             );
             await context.SaveChangesAsync();
@@ -510,13 +568,13 @@ public static class DbInitializer
                 CompanyId = companyId
             };
             var createResult = await userManager.CreateAsync(user, password);
-            
+
             if (!createResult.Succeeded)
             {
                 throw new InvalidOperationException($"No se pudo crear el usuario demo {username}.");
             }
         }
-        
+
         if (!await userManager.IsInRoleAsync(user, role))
         {
             var roleResult = await userManager.AddToRoleAsync(user, role);

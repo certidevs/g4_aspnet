@@ -1,179 +1,72 @@
 # ZolveSolutions - HelpDesk
 
-Temática ya elegida: Help Desk.
+ZolveSolutions es una aplicación web de soporte técnico que hicimos en el Grupo 4 del curso de .NET. La idea es que un cliente pueda avisar de un problema, que el equipo de soporte sepa quién se encarga y que quede registrado lo que se ha hecho hasta resolverlo.
 
-Repositorio del **Grupo 4** del curso de .NET: aplicación web con **C#, ASP.NET Core MVC, Razor y Entity Framework Core**, desarrollada en equipo con Git y GitHub.
+## Cómo funciona
 
-## Qué incluye el esqueleto
+Cada ticket tiene un título, una descripción, un proyecto, una categoría y una prioridad. Los proyectos pertenecen a empresas, así que el cliente abre incidencias en los proyectos activos de su empresa.
 
-Punto de partida común de todos los grupos: **solo la entidad `ApplicationUser` (usuario)** y la infraestructura para que todo arranque a la primera. Las entidades del dominio, sus relaciones, servicios, controladores y vistas las construye el equipo.
+El equipo puede asignar el ticket a un técnico y actualizar su estado. Los estados disponibles son **Abierto**, **En progreso**, **Espera de cliente**, **Resuelto** y **Cerrado**. En el detalle se pueden consultar los comentarios y ver cambios como la asignación del técnico o la actualización de la prioridad. La persona que creó el ticket puede cerrarlo y volver a abrirlo dejando un comentario.
 
-| Área | Contenido |
+También se pueden gestionar empresas, proyectos, categorías y usuarios. Desde el perfil se puede cambiar la contraseña y subir un avatar.
+
+## Roles
+
+| Rol | Qué puede hacer |
 | --- | --- |
-| Usuarios | `ApplicationUser` (ASP.NET Core Identity) con nombre visible, avatar, fecha de alta y estado activo; roles `Admin` y `User`. |
-| Cuenta | Registro, login por usuario o email, logout y página de acceso denegado. |
-| Perfil | Consulta y edición del perfil, avatar y cambio de contraseña. |
-| Administración | Panel `/Users` (solo `Admin`): alta, edición, activación y borrado de usuarios. |
-| Datos | Entity Framework Core + SQLite (`App_Data/g4.db`), base recreada y datos demo al arrancar. |
-| Imágenes | `ImageStorage` para guardar imágenes subidas; hoy solo avatares (añadid vuestras carpetas en `ImageFolder`). |
-| Interfaz | Razor + Bootstrap 5 en local, con tema claro/oscuro. |
-| Calidad y despliegue | Proyecto de tests xUnit, GitHub Actions (compilar y testear) y `Dockerfile`. |
+| Cliente | Crea tickets para los proyectos de su empresa, consulta sus propios tickets y añade comentarios. |
+| Técnico | Trabaja en sus tickets asignados, actualiza el estado y añade comentarios públicos o internos. |
+| Jefe de equipo | Supervisa los tickets de soporte, asigna técnicos y cambia la prioridad. |
+| Administrador | Puede ver todos los tickets, buscarlos y filtrarlos por estado, prioridad, empresa, proyecto, categoría o fecha. También gestiona los usuarios y los datos del sistema. |
 
-## Requisitos
+## Cómo arrancarlo en local
 
-- SDK de .NET 10. `global.json` acepta cualquier SDK de la versión 10.0.
-- Visual Studio Code y C# Dev Kit. Es el IDE estándar del curso en Windows, macOS y
-  Linux.
-- Git. Docker es opcional y solo se usa al explicar despliegue.
-
-No instales ASP.NET, C#, SQLite ni Entity Framework por separado: los aporta el SDK o
-se restauran como dependencias del proyecto.
-
-## Instalación inicial
-
-Instala .NET 10 SDK, Visual Studio Code y C# Dev Kit una sola vez en el ordenador.
-
-### Windows (PowerShell)
-
-```powershell
-winget install --id Microsoft.DotNet.SDK.10 --exact
-winget install --id Microsoft.VisualStudioCode --exact
-winget install --id Git.Git --exact
-```
-
-Cierra y abre una terminal nueva; después instala la extensión:
-
-```powershell
-code --install-extension ms-dotnettools.csdevkit
-```
-
-### macOS (Terminal, con Homebrew)
+Necesitas el **SDK de .NET 10**. Abre una terminal en la carpeta donde está `G4AspNet.sln` y ejecuta:
 
 ```bash
-brew install dotnet
-brew install --cask visual-studio-code
-brew install git
-code --install-extension ms-dotnettools.csdevkit
+dotnet restore 
+dotnet run --project 
 ```
 
-Si no utilizas Homebrew, instala el SDK de .NET 10 con el instalador oficial de
-[macOS](https://dotnet.microsoft.com/download/dotnet/10.0) y añade C# Dev Kit desde
-el panel Extensions de VS Code.
+Entra en [http://localhost:5107](http://localhost:5107). Si prefieres arrancarlo desde el editor, puedes seguir la [guía para VS Code y Visual Studio](docs/IDE-SETUP.md).
 
-### Ubuntu 26.04 (Terminal)
+### Cuentas de prueba
 
-```bash
-sudo apt-get update
-sudo apt-get install -y dotnet-sdk-10.0 git
-sudo snap install code --classic
-code --install-extension ms-dotnettools.csdevkit
-```
-
-Para otra distribución Linux, sigue el instalador oficial de
-[.NET para Linux](https://learn.microsoft.com/dotnet/core/install/linux) y, una vez
-instalado VS Code, ejecuta el último comando.
-
-Comprueba la instalación desde esta carpeta:
-
-```bash
-dotnet --version
-```
-
-Debe mostrar una versión que empiece por `10.0`.
-Si el comando `code` no se reconoce, abre VS Code e instala C# Dev Kit desde
-**Extensions**.
-
-## Primer arranque
-
-Clona el repositorio y abre **su carpeta** (no una carpeta superior) en VS Code. C# Dev Kit carga automáticamente `G4AspNet.sln`.
-
-```bash
-git clone https://github.com/certidevs/g4_aspnet.git
-cd g4_aspnet
-code .
-dotnet restore G4AspNet.sln
-dotnet tool restore
-dotnet run --project G4AspNet.csproj --launch-profile http
-```
-
-Abre `http://localhost:5107`. El primer arranque crea `App_Data/g4.db`, crea las tablas y añade los usuarios demo:
-
-- `admin` / `Admin123!` (administrador, hace de técnico de soporte en los datos demo)
-- `user` / `User123!` (cliente de TechCorp Solutions)
-- `user2` / `User123!` (cliente de Innovación Digital S.L.)
-- `user3` / `User123!` (cliente de Fundación Horizonte)
-
-## Trabajo en equipo en GitHub
-
-Todo el grupo tiene permiso de escritura en este repositorio y **se trabaja directamente en `main`**. Para no pisaros el trabajo:
-
-1. **Haced `git pull` antes de empezar a trabajar y siempre antes de cada `git push`.**
-2. **Un commit pequeño por cada cambio**, con un mensaje claro (`feat: ...`, `fix: ...`, `docs: ...`), y subidlo pronto con `git push`.
-3. **No toquéis la entidad, el controlador o las vistas de otra persona sin avisarle.** En la tabla *Entidades y quién las hace* está quién hace cada cosa.
-4. **No hagáis `git push --force`.**
-5. Quien ya sepa usar ramas puede usarlas (una rama por tarea y fusión a `main`), pero no es obligatorio.
-6. Repartid el trabajo con **Issues** (una persona por issue) y, si queréis, un tablero de **Projects**.
-
-### Base de datos en desarrollo
-
-Este proyecto **no usa migraciones**. Al arrancar, la aplicación borra `App_Data/g4.db`, la vuelve a crear a partir de las entidades y carga los datos demo de `Data/DbInitializer.cs` (es el equivalente a `create-drop` con H2 en Spring Boot). Por eso:
-
-- Si cambias una entidad o una relación, **solo tienes que volver a ejecutar la aplicación**.
-- Si haces `git pull` con cambios de otras personas, **solo tienes que volver a ejecutarla**.
-- No hay que ejecutar `dotnet ef` ni borrar la base a mano.
-- Los datos que crees a mano al probar se pierden al reiniciar. Lo que deba existir siempre se añade a `DbInitializer`.
-
-## Entidades y quién las hace
-
-Cada entidad tiene su controlador (en `Controllers/`) y su carpeta de vistas (en `Views/`, con el mismo nombre que el controlador). Hoy ya funcionan `Index` y `Details` de todas. **`Company` es el ejemplo completo** (crear, editar y borrar, para copiar); en el resto, `Create`, `Edit`, `Save`, `Delete` y la vista `Form` ya están escritos pero **comentados** entre los marcadores `DESCOMENTA` de cada controlador y vista: descomentadlos y ajustadlos a vuestra entidad. Los responsables son los asignados en las issues de GitHub.
-
-| Entidad | Controlador | Vistas |
+| Rol | Usuario | Contraseña |
 | --- | --- | --- |
-| `Company` (empresa cliente) | `CompaniesController`: #10, Fraile256 | `Views/Companies`: #11, Fraile256 |
-| `Project` (proyecto) | `ProjectsController`: #12, apemarr | `Views/Projects`: #13, apemarr |
-| `Category` (categoría del ticket) | `CategoriesController`: #14, marcochandotrabajo-oss | `Views/Categories`: #15, marcochandotrabajo-oss |
-| `Ticket` (incidencia) | `TicketsController`: #16, JuanR88 | `Views/Tickets`: #17, apemarr |
-| `TicketComment` (comentario de ticket) | `TicketCommentsController`: #18, LusmaelTk | `Views/TicketComments`: #19, LusmaelTk |
+| Administrador | `admin` | `Admin123!` |
+| Cliente | `user` | `User123!` |
+| Técnico | `tecnico1` | `Tecnico123!` |
+| Jefe de equipo | `TecnicoSuperior` | `Ts1234567!` |
 
-Responsables de las entidades según las issues: `Company` #2 (JuanR88), `Project` #5 (apemarr), `Ticket` y `Category` #6 (JuanR88). `TicketComment` no tiene issue de entidad. Los datos demo (`Data/DbInitializer.cs`) son la issue #20 (marcochandotrabajo-oss). Las entidades de fase 2 (`TechnicianCategory` #7 y `Attachment` #21) todavía no se crean. La issue #9 (regenerar la migración) ya no hace falta: el proyecto no usa migraciones.
+La aplicación recrea la base de datos SQLite (`App_Data/g4.db`) cada vez que arranca y carga los datos de ejemplo. Los tickets y cambios que añadas durante las pruebas se pierden al reiniciar.
 
-## Comandos de trabajo diario
+### Ejemplo para probar un ticket
 
-Todos se ejecutan desde la raíz de este repositorio.
+1. Entra como `user`. En **Tickets**, pulsa **Nuevo ticket** y crea uno para el proyecto **Youtube**, con la categoría **Software** y el título «Error al subir un vídeo». En la descripción, indica que la carga se queda al 50 %.
+2. Entra como `admin`, busca el ticket por su título y edítalo para asignárselo a Marta Sánchez (`tecnico1`).
+3. Entra como `tecnico1`, abre el ticket que te han asignado, escribe un comentario público con lo que has revisado y marca el ticket como **Resuelto**.
+4. Vuelve a entrar como `user`, lee la respuesta y usa **Cerrar ticket**. La aplicación te pedirá un comentario de cierre.
 
-```bash
-# Restaurar dependencias NuGet y herramientas locales tras clonar o actualizar
-dotnet restore G4AspNet.sln
-dotnet tool restore
+## Tecnologías y carpetas
 
-# Ejecutar la aplicación
-dotnet run --project G4AspNet.csproj --launch-profile http
+Usamos **C# y ASP.NET Core MVC** para la aplicación, **Razor y Bootstrap** para las pantallas, **Entity Framework Core y SQLite** para guardar los datos y **ASP.NET Core Identity** para el inicio de sesión y los roles.
 
-# Ejecutar con recarga al guardar archivos
-dotnet watch --project G4AspNet.csproj run --launch-profile http
+| Carpeta | Qué contiene |
+| --- | --- |
+| `Controllers/` | Acciones de tickets, empresas, proyectos, categorías, usuarios y otras pantallas. |
+| `Models/` | Entidades como `Ticket`, `TicketComment`, `Company`, `Project` y `Category`. |
+| `Views/` | Pantallas Razor, como el listado, el formulario y el detalle de un ticket. |
+| `Data/` | Configuración de la base de datos y carga de datos de ejemplo. |
+| `wwwroot/` | Estilos, imágenes y archivos JavaScript. |
+| `tests/` | Proyecto de pruebas con xUnit. |
 
-# Compilar y ejecutar los tests
-dotnet build G4AspNet.sln
-dotnet test G4AspNet.sln
-```
-
-### Entity Framework y SQLite
-
-La base de datos se recrea al arrancar (ver *Base de datos en desarrollo*): no hay migraciones que crear ni aplicar.
-
-### CI y Docker
-
-[GitHub Actions](.github/workflows/build-and-test.yml) ejecuta restauración, compilación Release y tests en cada `push` a `main` y en cada *pull request* hacia `main`.
-
-Docker es opcional:
+## Compilar y ejecutar las pruebas
 
 ```bash
-docker build -t g4_aspnet:local .
-docker run --rm -p 10000:10000 g4_aspnet:local
+dotnet build 
+dotnet test 
 ```
 
-El contenedor queda disponible en `http://localhost:10000`.
+GitHub Actions ejecuta la compilación y las pruebas con los cambios que se suben a `main` y en las pull requests dirigidas a esa rama.
 
-## IDEs
-
-En VS Code, selecciona el perfil `http` y pulsa F5 para depurar. Las tareas `G4: compilar` y `G4: ejecutar tests` están disponibles en **Terminal → Run Task**. En Windows, Visual Studio 2026 también abre `G4AspNet.sln`; consulta [la guía de IDEs](docs/IDE-SETUP.md).

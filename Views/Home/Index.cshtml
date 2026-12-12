@@ -15,7 +15,8 @@
     var description = "Consulta el estado de tus tickets.";
     var ticketsLabel = "Ver mis tickets";
 
-    var isNewUser = TempData["isNewUser"] as bool? == true;
+    var isNewUser = (bool)(ViewData["IsNewUser"] ?? false);
+    var onboardingRequested = (bool)(ViewData["OnboardingRequested"] ?? false);
 
     if (isAdmin)
     {
@@ -38,7 +39,9 @@
     else if (isNewUser)
     {
         heading = "Bienvenid@ a Zolve Solutions!";
-        description = "Ponte en contacto con un administrador para empezar a crear tickets";
+        description = onboardingRequested
+        ? "Hemos recibido tu solicitud. Un administrador te asignará empresa y proyecto en breve."
+        : "Ponte en contacto con un administrador para empezar a crear tickets";
     }
     else if (isClient)
     {
@@ -65,13 +68,19 @@
                             <i class="fa-solid fa-ticket me-2"></i>Abrir un ticket
                         </a>
                     }
-                    @if (isNewUser)
+                    @if (isNewUser && !onboardingRequested)
                     {
                         <form asp-controller="Tickets" asp-action="RequestOnboarding" method="post">
                             <button type="submit" class="btn btn-primary btn-lg">
-                                <a class="btn btn-primary btn-lg"><i class="fa-solid fa-headset me-2">Empezar</i></a>
+                                <i class="fa-solid fa-headset me-2"></i>Empezar
                             </button>
                         </form>
+                    }
+                    else if (isNewUser && onboardingRequested)
+                    {
+                        <button type="button" class="btn btn-outline-secondary btn-lg" disabled>
+                            <i class="fa-solid fa-hourglass-half me-2"></i>Solicitud enviada
+                        </button>
                     }
                     @if (!isNewUser)
                     {
